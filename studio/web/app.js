@@ -754,7 +754,8 @@ async function startJob(kind, index = 0) {
 
 function showJob(job) {
   $("#job").hidden = false;
-  $("#jobStage").textContent = `${job.kind === "full" ? "Build + preview" : `${job.kind}${job.index + 1}`} · ${job.slug}: ${job.stage}`;
+  const what = { full: "Build + preview", approve: "Approve" }[job.kind] || `${job.kind}${job.index + 1}`;
+  $("#jobStage").textContent = `${what} · ${job.slug}: ${job.stage}`;
   $("#jobElapsed").textContent = `${Math.round(job.elapsed)} s`;
   $("#jobSpin").hidden = job.status !== "running";
   $("#btnCancel").hidden = job.status !== "running";
@@ -772,7 +773,8 @@ function pollJob() {
     showJob(job);
     if (job.status === "running") return pollJob();
     S.job = null; validateButtons();
-    toast(job.status === "done" ? "Render finished" : "Render failed: see the log", job.status === "done" ? "ok" : "bad");
+    const done = job.kind === "approve" ? ["Approved for release", "Not approved: see the log"] : ["Render finished", "Render failed: see the log"];
+    toast(job.status === "done" ? done[0] : done[1], job.status === "done" ? "ok" : "bad");
     if (job.slug === S.prog.slug) loadRenders();
     refreshLibrary();
   }, 1000);
@@ -810,7 +812,12 @@ function drawResults() {
     kids.push(h("div", { class: "meta" },
       qa ? h("span", { class: `qa ${qa.verdict}` }, `QA ${qa.verdict}`) : null,
       pv.globalLowPassHz ? h("span", {}, `global LP ${pv.globalLowPassHz} Hz`) : null,
-      pv.minutes ? h("span", {}, `${pv.minutes} min`) : null));
+      pv.minutes ? h("span", {}, `${pv.minutes} min`) : null,
+      approvalBadge(r.approval),
+      r.program && r.approval?.state !== "approved" && qa?.verdict !== "fail"
+        ? h("button", { class: "small", "data-needs-valid": true, id: "btnApprove",
+            title: "Record that you listened to this build and it can ship: runs the release gates and copies the program into the app repo",
+            onclick: approve }, "Approve for release") : null));
     if (qa?.issues?.length) kids.push(h("details", { class: "qa-issues" }, h("summary", {}, `${qa.issues.length} QA note(s)`), h("ul", {}, qa.issues.map((i) => h("li", {}, i)))));
     r.mixes.forEach((m) => kids.push(audioRow(label[m.name] || m.name, m)));
     if (r.stems.length) kids.push(h("h4", {}, "Stems"), ...r.stems.map((s) => audioRow(s.name, s, pv.stemLufs && s.name in pv.stemLufs ? h("span", { class: "muted" }, pv.stemLufs[s.name] === null ? " silent in this preview" : ` ${pv.stemLufs[s.name]} LUFS`) : null)));
@@ -824,6 +831,26 @@ function drawResults() {
 function markStale() {
   const el = $("#stale"); if (!el || !S.renders?.program) return;
   el.hidden = JSON.stringify(S.renders.program) === JSON.stringify(S.prog);
+  const btn = $("#btnApprove"); if (btn) btn.hidden = !el.hidden;   // approve only what you heard
+}
+
+function approvalBadge(a) {
+  if (!a) return null;
+  const text = { approved: `approved v${a.version}`, stale: `rebuilt since approval (v${a.version})`, none: `v${a.version} not approved` }[a.state];
+  const title = a.approvedAt ? `${a.approvedBy}, ${a.approvedAt}${a.notes ? ` — ${a.notes}` : ""}` : "Not approved for release yet";
+  return h("span", { class: `approval ${a.state}`, title }, text, a.published ? ` · live v${a.published}` : "");
+}
+
+async function approve() {
+  const notes = h("input", { placeholder: "e.g. headphones + phone speaker, 15 min" });
+  const msg = h("div", {},
+    h("p", {}, `Approve deepwave.${S.prog.slug} for release? This records your listening sign-off for exactly this build, runs the release gates (QA, pack validation, licence) and saves the program into the app repo's compose/programs/.`),
+    field("What you checked", notes));
+  if ((await dialog("Approve for release", msg, "Approve")) === null) return;
+  try {
+    const job = await api("POST", "/api/jobs", { program: S.prog, kind: "approve", notes: notes.value });
+    S.job = job; validateButtons(); showJob(job); pollJob();
+  } catch (e) { toast(e.message, "bad"); }
 }
 
 // ── chrome ───────────────────────────────────────────────────────────────────

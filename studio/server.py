@@ -44,12 +44,15 @@ PROGRAMS = REPO / "programs"
 RENDERS = REPO / "compose"                            # same place compose.preview writes auditions
 GEN = Path(os.environ.get("SOUNDFOCUS_GENERATION",
                           Path.home() / "code" / "mobile" / "soundfocus-app" / "generation")).expanduser()
-SURGE_DATA = Path(os.environ.get("SURGE_DATA", "/Library/Application Support/Surge XT")).expanduser()
-SURGE_VST3 = Path("/Library/Audio/Plug-Ins/VST3/Surge XT.vst3")   # = compose.surge.SURGE_VST3
-
 sys.path.insert(0, str(GEN))
 sys.path.insert(0, str(HERE))
 import program as programs                             # noqa: E402
+
+try:                                                   # the renderer's own per-platform defaults
+    from compose.surge import SURGE_DATA, SURGE_VST3  # noqa: E402
+except Exception:                                      # noqa: BLE001 — audio stack missing
+    SURGE_DATA = Path(os.environ.get("SURGE_DATA", "/Library/Application Support/Surge XT")).expanduser()
+    SURGE_VST3 = Path(os.environ.get("SURGE_VST3", "/Library/Audio/Plug-Ins/VST3/Surge XT.vst3"))
 
 _SLUG_PATH = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
 
@@ -57,11 +60,14 @@ _SLUG_PATH = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
 # ── environment probes ─────────────────────────────────────────────────────────
 
 def _builtin_themes() -> dict[str, dict]:
+    """Built-in themes, as shipped: a program committed in the app repo
+    (compose/programs/, written by Approve) replaces its theme."""
     try:
-        from compose.themes import THEMES
+        from compose.library import all_themes
+        themes = all_themes()
     except Exception:                                    # noqa: BLE001 — no generation checkout
         return {}
-    return {t.slug: programs.from_theme(t) for t in THEMES}
+    return {t.slug: programs.from_theme(t) for t in themes}
 
 
 def _textures() -> list[str]:
@@ -144,7 +150,7 @@ class Jobs:
     def running(self) -> dict | None:
         return next((j for j in self.jobs.values() if j["status"] == "running"), None)
 
-    def start(self, prog: dict, kind: str, index: int, minutes: float) -> dict:
+    def start(self, prog: dict, kind: str, index: int, minutes: float, notes: str = "") -> dict:
         with self.lock:
             if (busy := self.running()) is not None:
                 raise RuntimeError(f"a render is already running ({busy['kind']} {busy['slug']})")
@@ -153,7 +159,7 @@ class Jobs:
                 json.dump(prog, f)
             out = RENDERS / prog["slug"]
             cmd = [sys.executable, "-u", str(HERE / "render_job.py"), path, str(out), kind,
-                   "--index", str(index), "--minutes", str(minutes)]
+                   "--index", str(index), "--minutes", str(minutes), "--notes", notes]
             proc = subprocess.Popen(cmd, cwd=GEN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, bufsize=1, env={**os.environ, "SOUNDFOCUS_GENERATION": str(GEN)})
             job = {"id": uuid.uuid4().hex[:12], "slug": prog["slug"], "kind": kind, "index": index,
@@ -202,7 +208,24 @@ def renders_for(slug: str) -> dict:
         "mixes": [{"name": p.stem, "url": url(p)} for p in sorted(d.glob("mix*.wav"))],
         "stems": files("stems"), "layers": files("layers"), "auditions": files("audition"),
         "preview": read("preview.json"), "qa": read("qa.json"), "program": read("program.json"),
+        "approval": approval_for(slug),
     }
+
+
+def approval_for(slug: str) -> dict | None:
+    """Release state of deepwave.<slug>'s latest build (generation/release.py):
+    approved (this exact build), stale (approved earlier, rebuilt since) or none."""
+    try:
+        import release
+        d = release.pack_dir(f"deepwave.{slug}")
+        sha = release.manifest_sha(d)
+        rec = release.approvals()["packs"].get(f"deepwave.{slug}", {}).get(d.name)
+        pub = (release.published()["packs"].get(f"deepwave.{slug}") or {}).get("current") or {}
+    except Exception:                                    # noqa: BLE001 — not built / old checkout
+        return None
+    state = "none" if not rec else "approved" if rec["manifestSha256"] == sha else "stale"
+    return {"state": state, "version": d.name, "published": pub.get("version"),
+            **({k: rec[k] for k in ("approvedBy", "approvedAt", "notes")} if rec else {})}
 
 
 def _finite(x):
@@ -356,13 +379,19 @@ class Handler(BaseHTTPRequestHandler):
         if route == ["api", "jobs"]:
             prog, kind = body.get("program"), body.get("kind", "full")
             errors = programs.validate(prog, set(_textures()))
-            if kind not in ("full", "pad", "air", "arp"):
-                errors.append("kind: full | pad | air | arp")
+            if kind not in ("full", "pad", "air", "arp", "approve"):
+                errors.append("kind: full | pad | air | arp | approve")
             if errors:
                 return self._json({"errors": errors}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            if kind == "approve":                      # approve only what was heard
+                heard = renders_for(prog["slug"]).get("program")
+                if heard != prog:
+                    return self._json({"errors": ["Build + preview this exact program and listen to it "
+                                                  "before approving it."]}, HTTPStatus.CONFLICT)
             try:
                 job = JOBS.start(prog, kind, int(body.get("index", 0)),
-                                 max(0.5, min(30.0, float(body.get("minutes", 3)))))
+                                 max(0.5, min(30.0, float(body.get("minutes", 3)))),
+                                 str(body.get("notes", ""))[:500])
             except RuntimeError as e:
                 return self._json({"errors": [str(e)]}, HTTPStatus.CONFLICT)
             return self._json(Jobs.public(job), HTTPStatus.ACCEPTED)

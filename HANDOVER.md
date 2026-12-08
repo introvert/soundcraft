@@ -19,13 +19,14 @@ mobile app (Deepwave, `~/code/mobile/soundfocus-app`).
 3. render the audition HERE   compose.preview <theme>    → ~/code/experiments/soundcraft/compose/<theme>/
 4. listen: mix first, then each stem (headphones + phone speaker, session volume)
 5. iterate 1–4 until it's good
-6. port to the app            publish_to_app.py deepwave.<theme>   (only after approval)
+6. approve                    release.py approve deepwave.<theme>  (or Studio's Approve button)
+7. ship                       release.py publish (remote) / bundle (in the app)
 ```
 
 Steps 1–5 can also run from the browser: **SoundCraft Studio** (`studio/`,
 `…/generation/.venv/bin/python studio/server.py`) edits a theme as a program,
 sketches it live, runs build + preview, plays the mix and stems, and saves the
-recipe to `programs/<slug>.json`. Porting (step 6) stays a manual command.
+recipe to `programs/<slug>.json`. Approving (step 6) is a button in Studio too; shipping (step 7) stays a command.
 
 Step 3 writes, per theme:
 
@@ -52,9 +53,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r compose/re
 .venv/bin/python -m compose.preview deep_ocean --minutes 15    # longer audition
 open ~/code/experiments/soundcraft/compose/deep_ocean
 
-# after approval only:
-(cd ../flutter && dart run bin/dwpack.dart validate ../generation/output/packs/deepwave.deep_ocean/1.0.0/pack.json)
-.venv/bin/python publish_to_app.py deepwave.deep_ocean
+# after listening: record the sign-off (runs QA, dwpack validate, licence gates)
+.venv/bin/python release.py approve deepwave.deep_ocean --notes "headphones + phone"
+.venv/bin/python release.py publish deepwave.deep_ocean      # signed .dwpack + catalog.json
+# or pin it in catalog/bundle.json and: .venv/bin/python release.py bundle
 ```
 
 Needs **Surge XT** (VST3) and ffmpeg. Serum is optional (see §4).
@@ -75,7 +77,8 @@ Needs **Surge XT** (VST3) and ffmpeg. Serum is optional (see §4).
 | this repo `studio/`, `programs/` | Studio browser UI; saved soundscape programs (`programs/README.md`) |
 
 Repos: `github.com/introvert/soundcraft` (this) and
-`github.com/introvert/soundfocus-app` (branch `compose-theme-packs`).
+`github.com/introvert/soundfocus-app` (`main`; compose landed from the old
+`compose-theme-packs` branch, see its `docs/SOUNDSCAPE_PIPELINE.md`).
 
 ---
 
