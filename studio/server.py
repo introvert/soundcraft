@@ -241,12 +241,28 @@ def _finite(x):
 
 # ── HTTP ───────────────────────────────────────────────────────────────────────
 
+_LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "SoundCraftStudio/1"
 
     def log_message(self, fmt, *args):                    # quiet: only errors
         if args and str(args[1]).startswith(("4", "5")):
             super().log_message(fmt, *args)
+
+    def _foreign(self):
+        """Refuse requests not from this machine's own pages: a Host other than
+        localhost (DNS rebinding) or a cross-site Origin (another tab posting to
+        127.0.0.1). Sends the 403 and returns True when refused."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        origin = self.headers.get("Origin")
+        ok_host = host in _LOCAL_HOSTS
+        ok_origin = origin is None or (urlparse(origin).hostname or "").lower() in _LOCAL_HOSTS
+        if ok_host and ok_origin:
+            return False
+        self._json({"error": "local requests only"}, HTTPStatus.FORBIDDEN)
+        return True
 
     def _json(self, body, status=HTTPStatus.OK):
         data = json.dumps(_finite(body), ensure_ascii=False).encode()
@@ -311,6 +327,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # routes
     def do_GET(self):
+        if self._foreign():
+            return
         u = urlparse(self.path)
         parts = [p for p in u.path.split("/") if p]
         q = parse_qs(u.query)
@@ -344,6 +362,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._file(p) if p else self._json({"error": "bad path"}, HTTPStatus.BAD_REQUEST)
 
     def do_PUT(self):
+        if self._foreign():
+            return
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         if len(parts) == 3 and parts[:2] == ["api", "programs"] and _SLUG_PATH.match(parts[2]):
             try:
@@ -357,6 +377,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
 
     def do_DELETE(self):
+        if self._foreign():
+            return
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         if len(parts) == 3 and parts[:2] == ["api", "programs"] and _SLUG_PATH.match(parts[2]):
             f = PROGRAMS / f"{parts[2]}.json"
@@ -369,6 +391,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
 
     def do_POST(self):
+        if self._foreign():
+            return
         route = [p for p in urlparse(self.path).path.split("/") if p]
         try:
             body = self._body() or {}
