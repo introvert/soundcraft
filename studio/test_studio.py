@@ -120,3 +120,19 @@ def test_renders_report_release_state(studio):
     base, _ = studio
     status, r = _call(f"{base}/api/renders/deep_ocean")
     assert status == 200 and "approval" in r
+
+
+def test_api_refuses_other_sites(studio):
+    """Another tab in the browser, or a rebound DNS name, can't drive Studio."""
+    base, _ = studio
+    url = base + "/api/programs"
+    for headers in ({"Origin": "https://evil.example"}, {"Host": "evil.example"}):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            urllib.request.urlopen(req)
+            raise AssertionError(f"accepted {headers}")
+        except urllib.error.HTTPError as e:
+            assert e.code == 403
+    ok = urllib.request.Request(url, headers={"Origin": base})
+    with urllib.request.urlopen(ok) as r:
+        assert r.status == 200
