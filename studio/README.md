@@ -12,13 +12,16 @@ open http://127.0.0.1:8765
 ```
 
 It runs with the generation venv (the one from HANDOVER §1) because renders
-import `compose`. It needs the soundfocus-app checkout on the
-`compose-theme-packs` branch, Surge XT and ffmpeg, the same as `compose.build`.
+import `compose`. It needs a soundfocus-app checkout of `main` (compose, the
+program format and `release.py` live there), Surge XT and ffmpeg, the same as
+`compose.build`. Surge's location is found per platform; set `SURGE_VST3` /
+`SURGE_DATA` if yours is elsewhere. Approving needs the Dart SDK on PATH
+(`dwpack validate`).
 
 | Env var | Default |
 |---|---|
 | `SOUNDFOCUS_GENERATION` | `~/code/mobile/soundfocus-app/generation` |
-| `SURGE_DATA` (patch list for autocomplete) | `/Library/Application Support/Surge XT` |
+| `SURGE_DATA` / `SURGE_VST3` | the platform's Surge XT install (compose/surge.py) |
 | `STUDIO_PORT` | `8765` (binds 127.0.0.1 only) |
 
 ## What it does
@@ -61,17 +64,24 @@ import `compose`. It needs the soundfocus-app checkout on the
   leaves `themes.py` unchanged, but rendering it rebuilds `deepwave.<slug>`
   from your edit: duplicate first to keep both.
 
-Porting stays manual and gated on the listening sign-off, as in HANDOVER: after
-*Build + preview* the pack is in `output/packs/`, and
-`publish_to_app.py deepwave.<slug>` ships it.
+- **Approve for release.** After you have listened to a *Build + preview* of
+  exactly the current program, this records the sign-off with
+  `release.py approve` (it runs the release gates: QA, `dwpack validate`,
+  licence) and copies the program into the app repo's
+  `generation/compose/programs/`. The panel shows whether the latest build is
+  approved, rebuilt since its approval, and which version is live. Commit the
+  program and `generation/catalog/approvals.json` in soundfocus-app.
+
+Shipping itself (`release.py publish` for remote, `release.py bundle` for the
+app binary) stays a command: see soundfocus-app `docs/SOUNDSCAPE_PIPELINE.md`.
 
 ## Files
 
 | | |
 |---|---|
 | `server.py` | stdlib HTTP server + JSON API, job runner |
-| `render_job.py` | one render (subprocess): `full`, or a single `pad`/`air`/`arp` loop |
-| `program.py` | program format: `from_theme`, `to_theme`, `validate` |
+| `render_job.py` | one job (subprocess): `full`, a single `pad`/`air`/`arp` loop, or `approve` |
+| `program.py` | re-exports the program format from soundfocus-app `generation/compose/program.py` |
 | `web/` | the UI (no build step): `app.js` editor, `sketch.js` Web Audio sketch, `music.js` note names |
 | `test_studio.py` | round-trips every built-in theme, validation, API (`python -m pytest studio/`) |
 

@@ -7,11 +7,13 @@ soundscape: `programs/<slug>.json`. They are small text files, so they are
 committed; the audio they render is not.
 
 ```
-programs/<slug>.json ──Studio "Build + preview"──▶ compose.build ──▶ deepwave.<slug>/1.0.0/pack.json + OGGs
+programs/<slug>.json ──Studio "Build + preview"──▶ compose.build ──▶ deepwave.<slug>/<packVersion>/pack.json + OGGs
                                                                      │
-                                                       publish_to_app.py (after sign-off)
+                                         Studio "Approve for release" (after listening)
                                                                      ▼
-                                                     soundfocus-app (bundled pack)
+                       soundfocus-app generation/compose/programs/<slug>.json + catalog/approvals.json
+                                                                     │
+                                          release.py publish (remote) / bundle (in the app)
 ```
 
 **How the app uses it.** The app doesn't read programs directly. It plays the
@@ -92,5 +94,8 @@ time from the program's `category` (`compose/arcs.py`).
 }
 ```
 
-Validation (ranges, note numbers, known kinds) lives in `studio/program.py`
-(`validate`), shared by the Studio UI and server.
+The format is defined in soundfocus-app `generation/compose/program.py` (the
+reference copy of this section is `generation/compose/programs/README.md`
+there); `studio/program.py` re-exports it. `packVersion` (default `1.0.0`) is
+the version of the pack a program renders: raise it to change a pack that is
+already published.

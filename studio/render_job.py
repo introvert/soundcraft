@@ -34,10 +34,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("program", type=Path)
     ap.add_argument("out", type=Path)
-    ap.add_argument("kind", choices=("full", "pad", "air", "arp"))
+    ap.add_argument("kind", choices=("full", "pad", "air", "arp", "approve"))
     ap.add_argument("--index", type=int, default=0)
     ap.add_argument("--minutes", type=float, default=3.0)
-    ap.add_argument("--kbps", type=int, default=160)
+    ap.add_argument("--kbps", type=int, default=None, help="default: the app's shipping bitrate")
+    ap.add_argument("--notes", default="", help="approve: what was checked")
     args = ap.parse_args(argv)
 
     prog = json.loads(args.program.read_text())
@@ -45,10 +46,28 @@ def main(argv: list[str] | None = None) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
+    if args.kind == "approve":
+        # Record the listening sign-off (release.py gates: QA, dwpack validate, licence) and
+        # commit the program as the pack's source in the app repo.
+        import release
+        from compose import library
+        print(f"@stage approve deepwave.{theme.slug} {theme.version}", flush=True)
+        try:
+            rec = release.approve(f"deepwave.{theme.slug}", theme.version, None, args.notes)
+        except release.GateError as e:
+            print(f"✗ {e}", flush=True)
+            return 1
+        library.PROGRAMS.mkdir(parents=True, exist_ok=True)
+        (library.PROGRAMS / f"{theme.slug}.json").write_text(json.dumps(prog, indent=2, ensure_ascii=False) + "\n")
+        print(f"✓ approved deepwave.{theme.slug} {theme.version} by {rec['approvedBy']}", flush=True)
+        print(f"  program → {library.PROGRAMS / (theme.slug + '.json')} (commit it with approvals.json)", flush=True)
+        print(f"@done {time.time() - t0:.0f}s  approved", flush=True)
+        return 0
+
     if args.kind == "full":
         from compose import build, preview
         print(f"@stage build {theme.slug}", flush=True)
-        pack_dir, report = build.build(theme, args.kbps)
+        pack_dir, report = build.build(theme, args.kbps or build.PAD_KBPS)
         print(f"@stage preview {args.minutes:g} min", flush=True)
         preview.preview(theme.slug, args.minutes, args.out)
         (args.out / "program.json").write_text(json.dumps(prog, indent=2, ensure_ascii=False) + "\n")

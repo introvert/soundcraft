@@ -103,3 +103,20 @@ def test_api_delete(studio):
     assert _call(f"{base}/api/programs/gone_soon", "DELETE")[0] == 200
     assert not (tmp / "programs" / "gone_soon.json").exists()
     assert _call(f"{base}/api/programs/gone_soon", "DELETE")[0] == 404
+
+
+def test_api_approve_needs_the_heard_render(studio):
+    base, tmp = studio
+    prog = _call(f"{base}/api/programs/deep_ocean?source=builtin")[1]
+    status, body = _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "approve"})
+    assert status == 409 and "listen" in body["errors"][0]
+    # A render of a different program doesn't count either.
+    (tmp / "renders" / "deep_ocean").mkdir(parents=True)
+    (tmp / "renders" / "deep_ocean" / "program.json").write_text(json.dumps({**prog, "breathDb": 1.0}))
+    assert _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "approve"})[0] == 409
+
+
+def test_renders_report_release_state(studio):
+    base, _ = studio
+    status, r = _call(f"{base}/api/renders/deep_ocean")
+    assert status == 200 and "approval" in r
