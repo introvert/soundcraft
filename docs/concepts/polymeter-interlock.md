@@ -86,8 +86,44 @@ Transition rules:
 - **Harmony changes only at window boundaries.** The voices change with it; nothing else moves at
   that moment.
 - **Put big events on a realignment** (every 5 bars for *C* = 5), so the ear gets a downbeat to land
-  on. *The renderer doesn't do this yet:* its events come from a fixed 250-bar map, scaled to the length.
+  on. The beatless form does this; the techno build map still uses fixed bar positions.
 - **Levels stay flat.** The reference's stem levels move by about ±1 dB; brightness carries the form.
+
+## Form without beats
+
+A breathing filter alone leaves a beatless piece in one state for ten minutes. Measured on the first
+renders, level varied by 0.1 dB and brightness by under 20% from minute to minute. So beatless pieces
+also follow a layer form. Each boundary is snapped to a realignment and crossfaded over one, so
+changes land on a shared downbeat and only one thing changes at a time:
+
+| Position | Change |
+|---|---|
+| start | bed and anchor (with half the air) |
+| ~7% | the interlock arrives |
+| ~18% | sparkle and full air |
+| ~50% | thinning: the interlock drops to about half level and the sparkle leaves |
+| ~64% | everything back |
+| ~86% | the sparkle leaves |
+| ~93% | the anchor leaves; only the interlock and bed fade out |
+
+Two more details keep long beatless pieces alive:
+
+- **An accent cycle of 3 on the interlock** (strong, weak, medium). It is a third period against *C*
+  and 16, so the same slot comes back with a different weight for 3 cycles.
+- **Air:** band-passed noise (4.5–13 kHz) very low in the mix, opening and closing with the breath.
+  It gives the top octave something to do when every voice is dark.
+
+## Checking a render
+
+`scripts/evaluate_tracks.py` measures every render the same way:
+
+| Measure | What it says | Healthy |
+|---|---|---|
+| cycle autocorrelation at *C* / 2*C* | whether the odd cycle is audible in the onsets | ≥ 0.3; under ~0.15 the pattern has blurred away |
+| at 4 / 16 | whether a 4/4 feel has crept in | low without beats |
+| onsets per step | density | ~0.2–0.3 without beats |
+| brightness and level spread per minute | whether the piece moves | brightness ≥ 0.2, level ≥ 1 dB |
+| bands, width, LUFS, peak | balance and headroom | no band dead; peak under −1 dBFS |
 
 ## Parameters
 

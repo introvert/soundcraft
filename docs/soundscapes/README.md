@@ -11,6 +11,12 @@ key without the description changing.
 | [Mallet pulse](mallet-pulse.md) | polymeter interlock, *C* = 5 | no | 84 | calm, watery, meditative | `still_water` |
 | [Seven orbit](seven-orbit.md) | polymeter interlock, *C* = 7 | no | 72 | glassy, weightless | `slow_orbit` |
 | [Breathing fifths](breathing-fifths.md) | polymeter interlock, *C* = 5, no anchor | no | 60 | still, open, for sleep and breathwork | `breathing_fifths` |
+| [Tide pool](tide-pool.md) | polymeter interlock, *C* = 5 | no | 96 | bright, gentle, awake | `tide_pool` |
+| [Night loom](night-loom.md) | polymeter interlock, *C* = 7 | no | 90 | dark, close, quietly insistent | `night_loom` |
+| [Glass rain](glass-rain.md) | polymeter interlock, *C* = 7, no anchor | no | 108 | light, airy, creative | `glass_rain` |
+| [Deep current](deep-current.md) | polymeter interlock, *C* = 5 | no | 70 | dark, warm, for sleep | `deep_current` |
+
+Check how a render came out with `.venv/bin/python scripts/evaluate_tracks.py` (see [the concept's checks](../concepts/polymeter-interlock.md#checking-a-render)).
 
 Render any of them with `.venv/bin/python scripts/hypno.py <preset>`, or every one with `--all`.
 Output goes to `tracks/<preset>/`: `mix.wav`, `stems/*.wav` and `sequence.json` (the resolved

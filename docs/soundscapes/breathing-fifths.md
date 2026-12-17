@@ -18,7 +18,7 @@ interlock reduced to its slowest form.
 | Role | Behaviour | Sound |
 |---|---|---|
 | anchor | none: the bed holds the low end | |
-| interlock (swells) | open-fifth chord on slot 1, a lighter fifth on slot 4 | dark saws with a slow attack (~60 ms) and a 1.3 s fade: a pad struck like a stab |
+| interlock (swells) | open-fifth chord on slot 1, a lighter fifth on slot 4 | dark saws with a soft attack (~25 ms) and a 1.1 s fade: a pad struck like a stab |
 | sparkle | one bell every 20 steps | FM bell, ~0.6 s, long echoes |
 | bed | held, the main body | low open-fifth drone at −24 dB rms, wobble over 10 bars |
 

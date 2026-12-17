@@ -24,6 +24,10 @@ See the [index and template](soundscapes/README.md):
 - [Mallet pulse](soundscapes/mallet-pulse.md)
 - [Seven orbit](soundscapes/seven-orbit.md)
 - [Breathing fifths](soundscapes/breathing-fifths.md)
+- [Tide pool](soundscapes/tide-pool.md)
+- [Night loom](soundscapes/night-loom.md)
+- [Glass rain](soundscapes/glass-rain.md)
+- [Deep current](soundscapes/deep-current.md)
 
 ## Elsewhere
 

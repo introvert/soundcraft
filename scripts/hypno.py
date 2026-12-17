@@ -255,9 +255,82 @@ VARIATIONS = {
         "high": {"cycle": 20, "slots": [(9, 1, 0.5)]},
         "pads": {"chord": [36, 43, 50, 55], "bars": 10},
         "macroBreath": (0.2, 0.5, 10), "highSections": [(10, 250)],
-        "voices": {"stab": {"kind": "soft", "decay": 1.3, "attack": 0.06, "cut": 700},
+        "voices": {"stab": {"kind": "soft", "decay": 1.1, "attack": 0.025, "cut": 800},
                    "high": {"decay": 0.6},
                    "space": {"stabFb": 0.35, "stabWet": 0.5, "highFb": 0.55, "highWet": 0.6, "room": 0.95}},
+    },
+    "tide_pool": {     # 96 BPM, bright major-7 colours, quick mallets: sunlight on shallow water
+        "title": "Tide Pool", "bpm": 96.0, "minutes": 10.0, "beats": False, "lufs": -16.0, "padsDb": -27.0,
+        "key": "F major (lydian colour)",
+        "bass": {"slots": [(0, 0, 0.8), (3, 1, 0.5)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Fmaj9",  "root": 53, "bass": [41, 48], "chord": [65, 69, 72, 76], "fifth": [72, 60], "high": [84, 88]},
+            {"name": "Am7",    "root": 57, "bass": [45, 52], "chord": [64, 67, 69, 72], "fifth": [64, 52], "high": [84, 88]},
+            {"name": "Cmaj9",  "root": 48, "bass": [36, 43], "chord": [64, 67, 71, 74], "fifth": [67, 55], "high": [86, 88]},
+            {"name": "G6sus",  "root": 55, "bass": [43, 50], "chord": [62, 67, 69, 72], "fifth": [62, 50], "high": [86, 91]},
+        ],
+        "stab": {"slots": [(1, "chord", 0.7), (2, "root", 0.35), (3, "root", 0.5), (4, "fifth", 0.45)], "every": {"2": 2}},
+        "high": {"cycle": 10, "slots": [(3, 0, 0.5), (4, 1, 0.7), (9, 1, 0.5)]},
+        "pads": {"chord": [41, 48, 57, 64], "bars": 16},
+        "macroBreath": (0.35, 0.7, 16), "highSections": [(8, 250)],
+        "voices": {"bass": {"decay": 0.45, "lp": 240}, "stab": {"kind": "mallet", "decay": 0.35},
+                   "high": {"decay": 0.25},
+                   "space": {"stabFb": 0.4, "stabWet": 0.45, "highFb": 0.5, "highWet": 0.5, "room": 0.9}},
+    },
+    "night_loom": {    # 90 BPM, 7-cycle, dark muted plucks with a phrygian shadow: weaving in the dark
+        "title": "Night Loom", "bpm": 90.0, "minutes": 10.0, "beats": False, "lufs": -15.0, "padsDb": -30.0,
+        "key": "E minor (phrygian colour)", "cycle": 7, "windowSteps": 56,
+        "bass": {"slots": [(0, 0, 0.9), (1, 0, 0.6), (4, 1, 0.7)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Em(add9)",  "root": 52, "bass": [40, 47], "chord": [64, 66, 67, 71], "fifth": [71, 59], "high": [83, 86]},
+            {"name": "Cmaj7",     "root": 48, "bass": [36, 43], "chord": [60, 64, 67, 71], "fifth": [67, 55], "high": [83, 88]},
+            {"name": "Fmaj7/E",   "root": 53, "bass": [40, 48], "chord": [64, 65, 69, 72], "fifth": [72, 60], "high": [84, 88]},
+            {"name": "Dsus2",     "root": 50, "bass": [38, 45], "chord": [62, 64, 69, 74], "fifth": [69, 57], "high": [81, 86]},
+        ],
+        "stab": {"slots": [(2, "chord", 0.8), (3, "root", 0.4), (5, "root", 0.6), (6, "fifth", 0.5)], "every": {"3": 2}},
+        "high": {"cycle": 14, "slots": [(5, 0, 0.4), (12, 1, 0.55)]},
+        "pads": {"chord": [40, 47, 52, 55], "bars": 14},
+        "macroBreath": (0.15, 0.5, 14), "highSections": [(14, 250)],
+        "voices": {"bass": {"decay": 0.35, "lp": 260}, "stab": {"kind": "saw", "decay": 0.14, "cut": 300, "attack": 0.003},
+                   "high": {"decay": 0.2},
+                   "space": {"stabDelay": (7, 4), "stabFb": 0.42, "stabWet": 0.4, "highDelay": (7, 14),
+                             "highFb": 0.45, "highWet": 0.45, "room": 0.85}},
+    },
+    "glass_rain": {    # 108 BPM, 7-cycle, high mallets only, no bass: light, quick, airy
+        "title": "Glass Rain", "bpm": 108.0, "minutes": 10.0, "beats": False, "lufs": -17.0, "padsDb": -28.0,
+        "key": "D major (pentatonic colour)", "cycle": 7, "windowSteps": 56,
+        "bass": {"slots": [], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Dmaj9",  "root": 62, "bass": [38, 45], "chord": [74, 76, 78, 81], "fifth": [81, 69], "high": [88, 93]},
+            {"name": "Bm7",    "root": 59, "bass": [35, 42], "chord": [71, 74, 78, 81], "fifth": [78, 66], "high": [86, 90]},
+            {"name": "Gmaj7",  "root": 55, "bass": [31, 38], "chord": [67, 71, 74, 78], "fifth": [74, 62], "high": [86, 91]},
+            {"name": "A6sus",  "root": 57, "bass": [33, 40], "chord": [69, 74, 76, 78], "fifth": [76, 64], "high": [88, 93]},
+        ],
+        "stab": {"slots": [(1, "chord", 0.55), (3, "root", 0.4), (4, "fifth", 0.35), (6, "root", 0.45)], "every": {}},
+        "high": {"cycle": 14, "slots": [(2, 0, 0.35), (9, 1, 0.45), (12, 0, 0.3)]},
+        "pads": {"chord": [50, 57, 62, 66], "bars": 12},
+        "macroBreath": (0.4, 0.8, 12), "highSections": [(6, 250)],
+        "voices": {"stab": {"kind": "mallet", "decay": 0.25}, "high": {"decay": 0.18},
+                   "space": {"stabDelay": (7, 4), "stabFb": 0.5, "stabWet": 0.5, "highDelay": (7, 14),
+                             "highFb": 0.5, "highWet": 0.5, "room": 0.9}},
+    },
+    "deep_current": {  # 70 BPM, low dorian swells interlocking with a sub, for sleep
+        "title": "Deep Current", "bpm": 70.0, "minutes": 15.0, "beats": False, "lufs": -18.0, "padsDb": -25.0,
+        "key": "D dorian (low register)",
+        "bass": {"slots": [(0, 0, 0.8), (3, 1, 0.4)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Dm(add9)", "root": 50, "bass": [38, 45], "chord": [53, 57, 62, 64], "fifth": [57, 45], "high": [76, 81]},
+            {"name": "G6",       "root": 43, "bass": [31, 38], "chord": [52, 55, 59, 62], "fifth": [55, 43], "high": [74, 79]},
+            {"name": "Fmaj7",    "root": 41, "bass": [29, 36], "chord": [53, 57, 60, 64], "fifth": [60, 48], "high": [76, 79]},
+            {"name": "Cadd9",    "root": 48, "bass": [36, 43], "chord": [52, 55, 60, 62], "fifth": [55, 43], "high": [74, 79]},
+        ],
+        "stab": {"slots": [(1, "chord", 0.6), (3, "root", 0.35), (4, "fifth", 0.4)], "every": {}},
+        "high": {"cycle": 20, "slots": [(9, 1, 0.4), (19, 0, 0.3)]},
+        "pads": {"chord": [38, 45, 50, 57], "bars": 12},
+        "macroBreath": (0.15, 0.45, 12), "highSections": [(16, 250)],
+        "voices": {"bass": {"decay": 0.9, "lp": 180}, "stab": {"kind": "soft", "decay": 0.9, "attack": 0.08, "cut": 500},
+                   "high": {"decay": 0.5},
+                   "space": {"stabFb": 0.35, "stabWet": 0.55, "highFb": 0.55, "highWet": 0.6, "room": 0.95}},
     },
 }
 
@@ -283,6 +356,47 @@ def window(k, piece):
 def gated(k, slot, rules, cycle):
     ev = rules.get(str(slot))
     return bool(ev) and (k // cycle) % ev != ev - 1
+
+
+# Form for pieces without beats: which layers play when (fractions of the length). Every boundary is
+# snapped to a realignment of the cycle with the bar (lcm(C, 16) steps) and crossfaded over one
+# realignment, so changes land where the ear gets a downbeat, and one thing changes at a time.
+AUTO_FORM = [
+    (0.00, {"bass": 1, "stabs": 0, "high": 0, "pads": 1, "air": 0.6}),     # bed and anchor
+    (0.07, {"stabs": 1}),                                                   # the interlock arrives
+    (0.18, {"high": 1, "air": 1}),                                          # sparkle and air
+    (0.50, {"stabs": 0.55, "high": 0}),                                     # thinning: the pattern recedes
+    (0.64, {"stabs": 1, "high": 1}),                                        # back in full
+    (0.86, {"high": 0}),                                                    # winding down
+    (0.93, {"bass": 0, "air": 0.5}),                                        # only interlock and bed remain
+]
+ACCENTS = [1.0, 0.6, 0.8]          # a 3-step accent cycle on the interlock: 3 against C against 16
+
+
+def form_gains(piece, n, n_bars):
+    """Per-layer gain curves (per sample) from the form, snapped to realignments, crossfaded."""
+    import math
+    C = piece["cycle"]
+    R = C * 16 // math.gcd(C, 16)                    # realignment, in steps
+    total = n_bars * 16
+    state = {}
+    points = {}                                      # layer → [(step, gain)]
+    for frac, changes in piece["form"]:
+        st = int(round(frac * total / R)) * R
+        for layer, g in changes.items():
+            prev = state.get(layer, 0.0)
+            pts = points.setdefault(layer, [(0, prev)] if st > 0 else [])
+            pts += [(st, prev), (st + R, g)] if st > 0 else [(0, g)]
+            state[layer] = g
+    t = np.arange(n) / SR / STEP
+    return {k: np.interp(t, [p[0] for p in v], [p[1] for p in v]) for k, v in points.items()}, R
+
+
+def render_air(n, macro, rng):
+    """Soft breathing air: band-passed noise that opens and closes with the macro."""
+    x = rng.standard_normal((n, 2))
+    x = sosfilt(butter(2, [4500, 13000], "bandpass", fs=SR, output="sos"), x, axis=0)
+    return x * (0.25 + 0.75 * macro)[:, None]
 
 
 # ── voices ─────────────────────────────────────────────────────────────────────
@@ -405,6 +519,7 @@ def stab_note(notes, vel, macro_v, rng, vo):
 
 def render_stabs(n, n_bars, macro, piece, rng):
     y, events, C, st = np.zeros((n, 2)), [], piece["cycle"], piece["stab"]
+    acc = piece.get("accents")
     for k in range(0, (n_bars - 1) * 16):
         slot = k % C
         for s, kind, v in st["slots"]:
@@ -412,6 +527,8 @@ def render_stabs(n, n_bars, macro, piece, rng):
                 continue
             w = window(k, piece)
             notes = w["chord"] if kind == "chord" else [w["root"] + 12] if kind == "root" else w["fifth"]
+            if acc:
+                v *= acc[len(events) % len(acc)]
             add(y, at(k), stab_note(notes, v, macro[min(at(k), n - 1)], rng, piece["voices"]["stab"]))
             events.append((k, kind))
     return y, events
@@ -485,6 +602,10 @@ def render(name, a):
     piece = json.loads(json.dumps(piece))
     if a.no_beats:
         piece["beats"] = False
+    if not piece["beats"]:                            # the meditative defaults
+        piece.setdefault("form", AUTO_FORM)
+        piece.setdefault("accents", ACCENTS)
+        piece.setdefault("airDb", -50.0)
     STEP = 15.0 / piece["bpm"]
     rng = np.random.default_rng(a.seed)
     minutes = a.minutes or piece["minutes"]
@@ -508,6 +629,7 @@ def render(name, a):
     stabs, sev = render_stabs(n, n_bars, macro, piece, rng)
     high = render_high(n, n_bars, piece)
     pads = render_pads(n, piece, rng) if use_pads else np.zeros((n, 2))
+    air = render_air(n, macro, rng) if piece.get("airDb") is not None else None
 
     sp = vo["space"]
     stabs = space(stabs, sp["stabDelay"], sp["stabFb"], sp["stabWet"], sp["room"])
@@ -540,6 +662,13 @@ def render(name, a):
         stems["high"] = set_level(high, -36.0, busy)
     if use_pads:
         stems["pads"] = set_level(pads, pads_db, busy)
+    if air is not None:
+        stems["air"] = set_level(air, piece["airDb"], busy)
+    if piece.get("form"):
+        gains, R = form_gains(piece, n, n_bars)
+        for k, g in gains.items():
+            if k in stems:
+                stems[k] = stems[k] * g[:, None]
 
     raw = sum(stems.values())
     meter = pyln.Meter(SR)
