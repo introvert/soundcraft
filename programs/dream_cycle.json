@@ -1,0 +1,172 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "dream_cycle",
+  "name": "Dream Cycle",
+  "category": "energy",
+  "color": "120C1C",
+  "description": "A rubbery D-minor figure looping in fives against a four-beat accent, flickering between F and F sharp as a slow filter opens: hypnotic, never landing the same way twice.",
+  "tags": [
+    "sequencer",
+    "techno",
+    "hypnotic",
+    "polymeter"
+  ],
+  "key": {
+    "tonic": 2,
+    "mode": "minor"
+  },
+  "chords": [
+    {
+      "notes": [
+        38,
+        45,
+        50,
+        57,
+        60
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        38,
+        46,
+        53,
+        57,
+        62
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        38,
+        46,
+        50,
+        55,
+        58
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        38,
+        45,
+        50,
+        57,
+        64
+      ],
+      "top": null
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Ghost Pad",
+    "halo": "patches_factory/Pads/Distant"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      72,
+      74,
+      79,
+      81
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 3500,
+    "airHighPassHz": 2000
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 3.0,
+    "wet": 0.24
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": {
+    "patch": "patches_factory/Basses/Rubber Bass",
+    "bpm": 136,
+    "division": 4,
+    "bars": 16,
+    "tones": [
+      38,
+      41,
+      42,
+      45,
+      48,
+      50
+    ],
+    "steps": [
+      [
+        1,
+        null,
+        0,
+        null,
+        null,
+        3,
+        null,
+        5,
+        null,
+        null
+      ],
+      [
+        1,
+        null,
+        0,
+        null,
+        null
+      ],
+      [
+        1,
+        null,
+        0,
+        null,
+        null,
+        3,
+        null,
+        5,
+        null,
+        null,
+        4,
+        null,
+        5,
+        null,
+        null
+      ],
+      [
+        2,
+        null,
+        0,
+        null,
+        null,
+        1,
+        null,
+        5,
+        null,
+        null
+      ]
+    ],
+    "cutoffSteps": [
+      1.0,
+      0.3,
+      0.55,
+      0.3
+    ],
+    "lfoDepth": 0.75,
+    "sweeps": 1,
+    "gate": 0.35,
+    "filter": [
+      160.0,
+      2200.0,
+      0.62
+    ],
+    "echo": [
+      0.75,
+      0.2,
+      0.1
+    ],
+    "gain": 1.5,
+    "octaves": false
+  },
+  "extras": {}
+}

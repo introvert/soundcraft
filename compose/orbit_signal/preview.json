@@ -1,0 +1,26 @@
+{
+  "pack": "deepwave.orbit_signal",
+  "minutes": 10.0,
+  "globalLowPassHz": 6480,
+  "depth": 0.2,
+  "maintain": {
+    "brightness": 1.0,
+    "reverb": 0.9,
+    "modDepth": 0.3,
+    "crossfadeScale": 1.2
+  },
+  "stems": [
+    "air",
+    "arps",
+    "drone",
+    "entrainment",
+    "pads"
+  ],
+  "stemLufs": {
+    "drone": -23.6,
+    "pads": -22.8,
+    "air": -33.6,
+    "arps": -23.1,
+    "entrainment": -29.8
+  }
+}

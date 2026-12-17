@@ -1,0 +1,46 @@
+# Soundscape types
+
+One file per type of soundscape. Each describes the idea and how it behaves (tempo, cycles, layers,
+movement), not its notes. The notes live in the renderer preset, so a type can be re-voiced in any
+key without the description changing.
+
+| Type | Concept | Beats | Tempo | Mood | Preset |
+|---|---|---|---|---|---|
+| [Hypnotic polymeter techno](hypnotic-polymeter-techno.md) | [polymeter interlock](../concepts/polymeter-interlock.md), *C* = 5 | yes | 136 | driving, hypnotic | `dream_cycle` |
+| [Polymeter drift](polymeter-drift.md) | polymeter interlock, *C* = 5 | no | 136 | the techno idea floating, no floor | `dream_cycle_nobeats` |
+| [Mallet pulse](mallet-pulse.md) | polymeter interlock, *C* = 5 | no | 84 | calm, watery, meditative | `still_water` |
+| [Seven orbit](seven-orbit.md) | polymeter interlock, *C* = 7 | no | 72 | glassy, weightless | `slow_orbit` |
+| [Breathing fifths](breathing-fifths.md) | polymeter interlock, *C* = 5, no anchor | no | 60 | still, open, for sleep and breathwork | `breathing_fifths` |
+
+Render any of them with `.venv/bin/python scripts/hypno.py <preset>`, or every one with `--all`.
+Output goes to `tracks/<preset>/`: `mix.wav`, `stems/*.wav` and `sequence.json` (the resolved
+recipe). Audio is not committed.
+
+The ten app themes (Tibetan Bowls, Deep Ocean, …) are built by a different pipeline, compose, in the
+soundfocus-app repo; see [HANDOVER.md](../../HANDOVER.md).
+
+## Template
+
+```markdown
+# <Type name>
+
+<One sentence: what it is and what it's for.>
+
+| Concept | Tempo | Cycle | Beats | Length | Loudness | Preset |
+|---|---|---|---|---|---|---|
+
+## Character
+<What a listener hears and feels; where it fits (focus, sleep, energy).>
+
+## Layers
+| Role | Behaviour | Sound |
+
+## Harmony
+<How many chords, how often they change, what kind of intervals: no note names.>
+
+## Movement and transitions
+<The macro shape, what enters and leaves and when, how it starts and ends.>
+
+## Render
+<The command, and the knobs worth turning.>
+```

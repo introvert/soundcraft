@@ -1,0 +1,31 @@
+# Docs
+
+How the soundscapes here are conceived, generated and judged. Audio is never committed; every
+soundscape can be re-rendered from the scripts.
+
+| Folder | What's in it |
+|---|---|
+| [concepts/](concepts/) | general generation ideas, reusable across soundscapes |
+| [soundscapes/](soundscapes/) | one description per soundscape type: character, layers, harmony, movement, how to render |
+| [references/](references/) | analyses of reference tracks the concepts came from |
+| [workflow/](workflow/) | how-tos: analysing a reference |
+
+## Concepts
+
+- [Polymeter interlock](concepts/polymeter-interlock.md): odd melodic cycles against an even grid,
+  voices taking turns, a filter as the arrangement.
+
+## Soundscape types
+
+See the [index and template](soundscapes/README.md):
+
+- [Hypnotic polymeter techno](soundscapes/hypnotic-polymeter-techno.md)
+- [Polymeter drift](soundscapes/polymeter-drift.md)
+- [Mallet pulse](soundscapes/mallet-pulse.md)
+- [Seven orbit](soundscapes/seven-orbit.md)
+- [Breathing fifths](soundscapes/breathing-fifths.md)
+
+## Elsewhere
+
+- [HANDOVER.md](../HANDOVER.md): the app pipeline (compose themes → packs → approval → release).
+- [studio/README.md](../studio/README.md): the browser editor for app soundscape programs.

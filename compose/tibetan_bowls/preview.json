@@ -1,8 +1,8 @@
 {
   "pack": "deepwave.tibetan_bowls",
-  "minutes": 6.0,
-  "globalLowPassHz": 2790,
-  "depth": 0.63,
+  "minutes": 10.0,
+  "globalLowPassHz": 5180,
+  "depth": 0.26,
   "maintain": {
     "brightness": 0.85,
     "reverb": 1.25,
@@ -12,15 +12,17 @@
   "stems": [
     "air",
     "drone",
+    "entrainment",
     "events",
     "pads",
     "texture"
   ],
   "stemLufs": {
-    "drone": -19.4,
+    "drone": -19.8,
     "pads": -23.6,
-    "air": -37.2,
-    "texture": -51.3,
-    "events": -30.2
+    "air": -36.1,
+    "texture": -50.2,
+    "entrainment": -32.7,
+    "events": -29.7
   }
 }

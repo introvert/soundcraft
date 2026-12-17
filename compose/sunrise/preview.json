@@ -1,8 +1,8 @@
 {
   "pack": "deepwave.sunrise",
-  "minutes": 6.0,
-  "globalLowPassHz": 7305,
-  "depth": 0.21,
+  "minutes": 10.0,
+  "globalLowPassHz": 8000,
+  "depth": 0.1,
   "maintain": {
     "brightness": 1.15,
     "reverb": 0.95,
@@ -12,11 +12,13 @@
   "stems": [
     "air",
     "drone",
+    "entrainment",
     "pads"
   ],
   "stemLufs": {
-    "drone": -21.0,
+    "drone": -21.1,
     "pads": -21.2,
-    "air": -32.8
+    "air": -32.7,
+    "entrainment": -40.5
   }
 }

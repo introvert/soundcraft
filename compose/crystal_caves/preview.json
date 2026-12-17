@@ -1,8 +1,8 @@
 {
   "pack": "deepwave.crystal_caves",
-  "minutes": 6.0,
-  "globalLowPassHz": 5349,
-  "depth": 0.26,
+  "minutes": 10.0,
+  "globalLowPassHz": 6419,
+  "depth": 0.1,
   "maintain": {
     "brightness": 0.88,
     "reverb": 1.15,
@@ -12,13 +12,15 @@
   "stems": [
     "air",
     "drone",
+    "entrainment",
     "pads",
     "texture"
   ],
   "stemLufs": {
-    "drone": -20.2,
-    "pads": -22.1,
-    "air": -36.0,
-    "texture": -45.8
+    "drone": -20.4,
+    "pads": -21.9,
+    "air": -35.5,
+    "texture": -45.2,
+    "entrainment": -41.3
   }
 }

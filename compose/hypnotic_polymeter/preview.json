@@ -1,0 +1,26 @@
+{
+  "pack": "deepwave.hypnotic_polymeter",
+  "minutes": 10.0,
+  "globalLowPassHz": 6868,
+  "depth": 0.26,
+  "maintain": {
+    "brightness": 1.15,
+    "reverb": 0.95,
+    "modDepth": 0.65,
+    "crossfadeScale": 0.9
+  },
+  "stems": [
+    "air",
+    "arps",
+    "drone",
+    "entrainment",
+    "pads"
+  ],
+  "stemLufs": {
+    "drone": -24.9,
+    "pads": -22.3,
+    "air": -34.1,
+    "arps": -22.0,
+    "entrainment": -41.3
+  }
+}

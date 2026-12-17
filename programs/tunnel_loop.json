@@ -1,0 +1,165 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "tunnel_loop",
+  "name": "Tunnel Loop",
+  "category": "energy",
+  "color": "0A0A12",
+  "description": "A dark, rubbery bass sequence in E phrygian, five-, seven-, nine- and thirteen-step loops rolling under a three-step accent: the warehouse at 4 a.m., without the kick.",
+  "tags": [
+    "sequencer",
+    "techno",
+    "dark",
+    "polymeter"
+  ],
+  "key": {
+    "tonic": 4,
+    "mode": "minor"
+  },
+  "chords": [
+    {
+      "notes": [
+        40,
+        47,
+        52,
+        55,
+        59
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        40,
+        48,
+        53,
+        57,
+        64
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        40,
+        47,
+        50,
+        55,
+        62
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        40,
+        48,
+        55,
+        59,
+        64
+      ],
+      "top": null
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Ghost Pad",
+    "halo": "patches_factory/Pads/Distant"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      74,
+      76,
+      79,
+      81
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 4200,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 4.0,
+    "wet": 0.3
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": {
+    "patch": "patches_factory/Basses/Rubber Bass",
+    "bpm": 132,
+    "division": 4,
+    "bars": 16,
+    "tones": [
+      40,
+      43,
+      45,
+      50,
+      52,
+      55
+    ],
+    "steps": [
+      [
+        0,
+        null,
+        0,
+        4,
+        null
+      ],
+      [
+        0,
+        null,
+        3,
+        0,
+        null,
+        0,
+        2
+      ],
+      [
+        0,
+        null,
+        null,
+        4,
+        0,
+        null,
+        1,
+        null,
+        0
+      ],
+      [
+        0,
+        0,
+        null,
+        3,
+        null,
+        0,
+        5,
+        null,
+        0,
+        null,
+        2,
+        0,
+        null
+      ]
+    ],
+    "cutoffSteps": [
+      1.0,
+      0.35,
+      0.6
+    ],
+    "lfoDepth": 0.7,
+    "sweeps": 1,
+    "gate": 0.38,
+    "filter": [
+      180.0,
+      2600.0,
+      0.7
+    ],
+    "echo": [
+      0.75,
+      0.28,
+      0.16
+    ],
+    "gain": 1.5,
+    "octaves": false
+  },
+  "extras": {}
+}

@@ -9,3 +9,8 @@ Audio Files/
 Backups/
 __pycache__/
 .venv/
+.DS_Store
+# reference tracks: downloaded audio, stems, MIDI transcriptions and reports stay local (public repo)
+reference/
+# re-analysis of our own renders, for comparison
+tracks/*/as_stems/

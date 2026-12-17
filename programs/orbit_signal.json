@@ -1,0 +1,173 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "orbit_signal",
+  "name": "Orbit Signal",
+  "category": "focus",
+  "color": "0E1A2A",
+  "description": "A glassy comb-pluck signal in D minor cycling in sixes and nines over a 4/4 grid, accents on a five-step orbit and a slow phaser turning through it — steady enough to work to.",
+  "tags": [
+    "sequencer",
+    "hypnotic",
+    "polymeter",
+    "focus"
+  ],
+  "key": {
+    "tonic": 2,
+    "mode": "minor"
+  },
+  "chords": [
+    {
+      "notes": [
+        38,
+        45,
+        50,
+        53,
+        57,
+        64
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        38,
+        46,
+        53,
+        57,
+        62
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        38,
+        45,
+        50,
+        55,
+        58,
+        65
+      ],
+      "top": null
+    },
+    {
+      "notes": [
+        38,
+        48,
+        55,
+        60,
+        64
+      ],
+      "top": null
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/MKS-70 Warm Pad",
+    "halo": "patches_factory/Pads/Distant"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Ghost Pad",
+    "tones": [
+      74,
+      77,
+      81,
+      86
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 6500,
+    "airHighPassHz": 1700
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 4.5,
+    "wet": 0.32
+  },
+  "droneGain": 0.5,
+  "texture": null,
+  "events": {},
+  "arp": {
+    "patch": "patches_factory/Plucks/Comb Pluck",
+    "bpm": 124,
+    "division": 4,
+    "bars": 16,
+    "tones": [
+      62,
+      65,
+      69,
+      72,
+      74,
+      77
+    ],
+    "steps": [
+      [
+        0,
+        null,
+        2,
+        null,
+        4,
+        1
+      ],
+      [
+        0,
+        3,
+        null,
+        1,
+        null,
+        4,
+        2,
+        null,
+        5
+      ],
+      [
+        0,
+        null,
+        4,
+        2,
+        null,
+        3
+      ],
+      [
+        5,
+        null,
+        3,
+        0,
+        null,
+        2,
+        4,
+        null,
+        1
+      ]
+    ],
+    "cutoffSteps": [
+      1.0,
+      0.4,
+      0.7,
+      0.3,
+      0.55
+    ],
+    "lfoDepth": 0.45,
+    "sweeps": 2,
+    "gate": 0.5,
+    "double": [
+      12
+    ],
+    "filter": [
+      400.0,
+      6000.0,
+      0.5
+    ],
+    "echo": [
+      0.75,
+      0.36,
+      0.24
+    ],
+    "phaser": [
+      2,
+      0.45,
+      0.3
+    ],
+    "gain": 1.4,
+    "octaves": false
+  },
+  "extras": {}
+}

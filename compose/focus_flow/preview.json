@@ -1,8 +1,8 @@
 {
   "pack": "deepwave.focus_flow",
-  "minutes": 6.0,
-  "globalLowPassHz": 3972,
-  "depth": 0.53,
+  "minutes": 10.0,
+  "globalLowPassHz": 7240,
+  "depth": 0.1,
   "maintain": {
     "brightness": 1.0,
     "reverb": 0.9,
@@ -12,11 +12,13 @@
   "stems": [
     "air",
     "drone",
+    "entrainment",
     "pads"
   ],
   "stemLufs": {
-    "drone": -20.5,
-    "pads": -21.8,
-    "air": -34.2
+    "drone": -21.3,
+    "pads": -22.0,
+    "air": -33.5,
+    "entrainment": -27.9
   }
 }

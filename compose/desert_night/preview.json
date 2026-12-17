@@ -1,8 +1,8 @@
 {
   "pack": "deepwave.desert_night",
-  "minutes": 6.0,
-  "globalLowPassHz": 3209,
-  "depth": 0.58,
+  "minutes": 10.0,
+  "globalLowPassHz": 6219,
+  "depth": 0.13,
   "maintain": {
     "brightness": 0.88,
     "reverb": 1.15,
@@ -12,13 +12,15 @@
   "stems": [
     "air",
     "drone",
+    "entrainment",
     "pads",
     "texture"
   ],
   "stemLufs": {
-    "drone": -21.2,
+    "drone": -21.5,
     "pads": -21.0,
-    "air": -33.0,
-    "texture": -42.1
+    "air": -31.2,
+    "texture": -40.8,
+    "entrainment": -39.3
   }
 }

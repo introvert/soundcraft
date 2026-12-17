@@ -1,8 +1,8 @@
 {
   "pack": "deepwave.deep_space",
-  "minutes": 6.0,
-  "globalLowPassHz": 3592,
-  "depth": 0.58,
+  "minutes": 10.0,
+  "globalLowPassHz": 7012,
+  "depth": 0.13,
   "maintain": {
     "brightness": 1.0,
     "reverb": 1.15,
@@ -12,13 +12,15 @@
   "stems": [
     "air",
     "drone",
+    "entrainment",
     "events",
     "pads"
   ],
   "stemLufs": {
-    "drone": -20.7,
-    "pads": -21.5,
-    "air": -32.6,
-    "events": -31.7
+    "drone": -21.0,
+    "pads": -21.3,
+    "air": -31.9,
+    "entrainment": -40.3,
+    "events": -30.6
   }
 }

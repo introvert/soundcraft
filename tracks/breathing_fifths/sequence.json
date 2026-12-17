@@ -1,0 +1,241 @@
+{
+ "title": "Breathing Fifths",
+ "bpm": 60.0,
+ "minutes": 12.0,
+ "beats": false,
+ "lufs": -17.0,
+ "padsDb": -24.0,
+ "key": "C (open fifths)",
+ "cycle": 5,
+ "bass": {
+  "slots": [],
+  "every": {},
+  "ghostEvery": 0
+ },
+ "harmony": [
+  {
+   "name": "C5",
+   "root": 48,
+   "bass": [
+    36,
+    43
+   ],
+   "chord": [
+    55,
+    62,
+    67
+   ],
+   "fifth": [
+    67,
+    60
+   ],
+   "high": [
+    86,
+    91
+   ]
+  },
+  {
+   "name": "Ab5",
+   "root": 44,
+   "bass": [
+    32,
+    39
+   ],
+   "chord": [
+    51,
+    58,
+    63
+   ],
+   "fifth": [
+    63,
+    56
+   ],
+   "high": [
+    82,
+    87
+   ]
+  },
+  {
+   "name": "Eb5",
+   "root": 51,
+   "bass": [
+    39,
+    46
+   ],
+   "chord": [
+    58,
+    65,
+    70
+   ],
+   "fifth": [
+    70,
+    63
+   ],
+   "high": [
+    82,
+    89
+   ]
+  },
+  {
+   "name": "Bb5",
+   "root": 46,
+   "bass": [
+    34,
+    41
+   ],
+   "chord": [
+    53,
+    60,
+    65
+   ],
+   "fifth": [
+    65,
+    58
+   ],
+   "high": [
+    84,
+    89
+   ]
+  }
+ ],
+ "windowSteps": 40,
+ "stab": {
+  "slots": [
+   [
+    1,
+    "chord",
+    0.7
+   ],
+   [
+    4,
+    "fifth",
+    0.45
+   ]
+  ],
+  "every": {}
+ },
+ "high": {
+  "cycle": 20,
+  "slots": [
+   [
+    9,
+    1,
+    0.5
+   ]
+  ]
+ },
+ "pads": {
+  "chord": [
+   36,
+   43,
+   50,
+   55
+  ],
+  "bars": 10
+ },
+ "macro": [
+  [
+   0.0,
+   0.03
+  ],
+  [
+   11.52,
+   0.15
+  ],
+  [
+   72.0,
+   0.92
+  ],
+  [
+   72.72,
+   0.1
+  ],
+  [
+   92.16,
+   0.62
+  ],
+  [
+   100.8,
+   0.48
+  ],
+  [
+   123.83999999999999,
+   0.95
+  ],
+  [
+   126.72,
+   0.32
+  ],
+  [
+   151.2,
+   0.6
+  ],
+  [
+   169.92,
+   0.12
+  ],
+  [
+   180.0,
+   0.0
+  ]
+ ],
+ "hatSections": [
+  [
+   28,
+   74
+  ],
+  [
+   89,
+   105
+  ],
+  [
+   115,
+   132
+  ]
+ ],
+ "highSections": [
+  [
+   7,
+   180
+  ]
+ ],
+ "voices": {
+  "bass": {
+   "decay": 0.2,
+   "lp": 300
+  },
+  "stab": {
+   "kind": "soft",
+   "decay": 1.3,
+   "cut": 700,
+   "attack": 0.06
+  },
+  "high": {
+   "decay": 0.6
+  },
+  "space": {
+   "stabDelay": [
+    3,
+    5
+   ],
+   "stabFb": 0.35,
+   "stabWet": 0.5,
+   "highDelay": [
+    5,
+    10
+   ],
+   "highFb": 0.55,
+   "highWet": 0.6,
+   "room": 0.95
+  }
+ },
+ "macroBreath": [
+  0.2,
+  0.5,
+  10
+ ],
+ "variation": "breathing_fifths",
+ "bars": 180,
+ "bassNotes": 0,
+ "stabs": 1145
+}

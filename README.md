@@ -15,6 +15,18 @@ to `programs/<slug>.json`.
 
 See [`studio/README.md`](studio/README.md) and the program format in [`programs/README.md`](programs/README.md).
 
+## Polymeter soundscapes
+
+`scripts/hypno.py` renders soundscapes built on the [polymeter interlock](docs/concepts/polymeter-interlock.md)
+concept: melodic loops in 5 or 7 against a 16-step grid, voices that take turns, a filter as the
+arrangement. There's a hypnotic techno version and four meditative ones without beats.
+
+```sh
+.venv/bin/python scripts/hypno.py --all          # → tracks/<preset>/{mix.wav, stems/, sequence.json}
+```
+
+Each soundscape type is described in [`docs/soundscapes/`](docs/soundscapes/README.md); start at [`docs/`](docs/README.md).
+
 ## Driving SoundCraft
 
 Start it with the control server enabled:

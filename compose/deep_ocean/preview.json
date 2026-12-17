@@ -1,8 +1,8 @@
 {
   "pack": "deepwave.deep_ocean",
-  "minutes": 6.0,
-  "globalLowPassHz": 1890,
-  "depth": 0.72,
+  "minutes": 10.0,
+  "globalLowPassHz": 3645,
+  "depth": 0.39,
   "maintain": {
     "brightness": 0.7,
     "reverb": 1.25,
@@ -12,13 +12,15 @@
   "stems": [
     "air",
     "drone",
+    "entrainment",
     "pads",
     "texture"
   ],
   "stemLufs": {
-    "drone": -20.9,
-    "pads": -21.2,
-    "air": -35.2,
-    "texture": -42.8
+    "drone": -21.3,
+    "pads": -21.5,
+    "air": -33.4,
+    "texture": -42.1,
+    "entrainment": -29.0
   }
 }
