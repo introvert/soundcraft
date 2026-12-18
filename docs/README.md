@@ -14,6 +14,10 @@ soundscape can be re-rendered from the scripts.
 
 - [Polymeter interlock](concepts/polymeter-interlock.md): odd melodic cycles against an even grid,
   voices taking turns, a filter as the arrangement.
+- [Environments and voices](concepts/environments-and-voices.md): synthesized places (rain, jungle,
+  city…) and voices (choir, soft solo, whispers) around the interlock.
+- [Entertainment level](concepts/entertainment-level.md): a 0–10 scale from sleep to entertainment,
+  how it's measured, and the knobs that move it.
 
 ## Soundscape types
 
@@ -28,6 +32,12 @@ See the [index and template](soundscapes/README.md):
 - [Night loom](soundscapes/night-loom.md)
 - [Glass rain](soundscapes/glass-rain.md)
 - [Deep current](soundscapes/deep-current.md)
+- [Jungle](soundscapes/jungle.md)
+- [Rain forest](soundscapes/rain-forest.md)
+- [City chaos](soundscapes/city-chaos.md)
+- [Atmospheric voices](soundscapes/atmospheric-voices.md)
+- [Neon rain](soundscapes/neon-rain.md)
+- [Night whispers](soundscapes/night-whispers.md)
 
 ## Elsewhere
 

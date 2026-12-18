@@ -320,5 +320,6 @@
  "variation": "slow_orbit",
  "bars": 180,
  "bassNotes": 819,
- "stabs": 1227
+ "stabs": 1227,
+ "energy": 3
 }

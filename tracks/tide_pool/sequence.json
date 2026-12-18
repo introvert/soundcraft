@@ -332,5 +332,6 @@
  "variation": "tide_pool",
  "bars": 240,
  "bassNotes": 1530,
- "stabs": 2676
+ "stabs": 2676,
+ "energy": 4
 }

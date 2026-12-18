@@ -319,5 +319,6 @@
  "variation": "glass_rain",
  "bars": 270,
  "bassNotes": 0,
- "stabs": 2459
+ "stabs": 2459,
+ "energy": 4
 }

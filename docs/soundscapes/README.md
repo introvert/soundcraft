@@ -15,8 +15,14 @@ key without the description changing.
 | [Night loom](night-loom.md) | polymeter interlock, *C* = 7 | no | 90 | dark, close, quietly insistent | `night_loom` |
 | [Glass rain](glass-rain.md) | polymeter interlock, *C* = 7, no anchor | no | 108 | light, airy, creative | `glass_rain` |
 | [Deep current](deep-current.md) | polymeter interlock, *C* = 5 | no | 70 | dark, warm, for sleep | `deep_current` |
+| [Jungle](jungle.md) | interlock + jungle + percussion | no | 100 | lively, living | `jungle` |
+| [Rain forest](rain-forest.md) | interlock + rain, birds, thunder + far choir | no | 76 | calm, sheltered | `rain_forest` |
+| [City chaos](city-chaos.md) | interlock + busy street + soft solo voice | no | 112 | energetic, urban | `city_chaos` |
+| [Atmospheric voices](atmospheric-voices.md) | choir in a vast reverb + wind | no | 64 | spacious, meditative | `atmospheric_voices` |
+| [Neon rain](neon-rain.md) | interlock + rainy city + breathy voice | no | 84 | nocturnal, smooth | `neon_rain` |
+| [Night whispers](night-whispers.md) | night chorus + whispered vowels | no | 66 | hushed, for sleep onset | `night_whispers` |
 
-Check how a render came out with `.venv/bin/python scripts/evaluate_tracks.py` (see [the concept's checks](../concepts/polymeter-interlock.md#checking-a-render)).
+Each type has a target [entertainment level](../concepts/entertainment-level.md); measured levels are listed there. Check how a render came out with `.venv/bin/python scripts/evaluate_tracks.py` (add `--fun` for the entertainment level) (see [the concept's checks](../concepts/polymeter-interlock.md#checking-a-render)).
 
 Render any of them with `.venv/bin/python scripts/hypno.py <preset>`, or every one with `--all`.
 Output goes to `tracks/<preset>/`: `mix.wav`, `stems/*.wav` and `sequence.json` (the resolved

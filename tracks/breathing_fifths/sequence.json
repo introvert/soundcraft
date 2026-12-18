@@ -295,5 +295,6 @@
  "variation": "breathing_fifths",
  "bars": 180,
  "bassNotes": 0,
- "stabs": 1145
+ "stabs": 1145,
+ "energy": 1
 }

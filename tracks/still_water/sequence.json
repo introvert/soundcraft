@@ -320,5 +320,6 @@
  "variation": "still_water",
  "bars": 210,
  "bassNotes": 1338,
- "stabs": 2006
+ "stabs": 2006,
+ "energy": 3
 }

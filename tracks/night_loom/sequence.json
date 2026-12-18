@@ -332,5 +332,6 @@
  "variation": "night_loom",
  "bars": 225,
  "bassNotes": 1536,
- "stabs": 1792
+ "stabs": 1792,
+ "energy": 4
 }

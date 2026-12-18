@@ -320,5 +320,6 @@
  "variation": "deep_current",
  "bars": 262,
  "bassNotes": 1671,
- "stabs": 2505
+ "stabs": 2505,
+ "energy": 1
 }

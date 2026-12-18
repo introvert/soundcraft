@@ -37,6 +37,9 @@ from numba import njit
 from pedalboard import HighpassFilter, Limiter, Pedalboard, Reverb
 from scipy.signal import butter, sosfilt
 
+import textures
+import voices
+
 SR = 48000
 BPM = 136.0
 STEP = 15.0 / BPM
@@ -161,7 +164,7 @@ VOICES = {                      # defaults = the techno original, as matched to 
               "highWet": 0.35, "room": 0.7},
 }
 BASE = {
-    "title": "Dream Cycle", "bpm": 136.0, "minutes": 7.3, "beats": True, "lufs": -11.4, "padsDb": -36.0,
+    "title": "Dream Cycle", "energy": 8, "bpm": 136.0, "minutes": 7.3, "beats": True, "lufs": -11.4, "padsDb": -36.0,
     "key": "F minor", "cycle": 5,
     # 5-step bass: root root · up up(soft). Every 20 steps slot 1 becomes a low ghost (the 5-cycle's variation).
     "bass": {"slots": [(0, 0, 1.0), (1, 0, 0.8), (2, 1, 0.35), (3, 1, 1.0), (4, 1, 0.4)], "every": {"2": 4, "4": 2},
@@ -200,12 +203,12 @@ def merge(a, b):
 VARIATIONS = {
     "dream_cycle": {},
     "dream_cycle_nobeats": {
-        "title": "Dream Cycle (no beats)", "beats": False, "lufs": -14.0, "padsDb": -30.0,
+        "title": "Dream Cycle (no beats)", "energy": 5, "beats": False, "lufs": -14.0, "padsDb": -30.0,
         "highSections": [(16, 244)],
         "voices": {"stab": {"decay": 0.09}, "space": {"stabWet": 0.38, "stabFb": 0.36}},
     },
     "still_water": {   # 84 BPM, D minor, mallets on the 5-cycle, sub pulses, a big room
-        "title": "Still Water", "bpm": 84.0, "minutes": 10.0, "beats": False, "lufs": -16.0, "padsDb": -26.0,
+        "title": "Still Water", "energy": 3, "bpm": 84.0, "minutes": 10.0, "beats": False, "lufs": -16.0, "padsDb": -26.0,
         "key": "D minor",
         "bass": {"slots": [(0, 0, 0.9), (3, 1, 0.55)], "every": {}, "ghostEvery": 0},
         "harmony": [
@@ -223,7 +226,7 @@ VARIATIONS = {
                    "space": {"stabFb": 0.42, "stabWet": 0.45, "highFb": 0.55, "highWet": 0.5, "room": 0.92}},
     },
     "slow_orbit": {    # 72 BPM, A minor, a 7-step cycle against the 16-step bar, glassy
-        "title": "Slow Orbit", "bpm": 72.0, "minutes": 10.0, "beats": False, "lufs": -16.0, "padsDb": -27.0,
+        "title": "Slow Orbit", "energy": 3, "bpm": 72.0, "minutes": 10.0, "beats": False, "lufs": -16.0, "padsDb": -27.0,
         "key": "A minor", "cycle": 7, "windowSteps": 56,
         "bass": {"slots": [(0, 0, 0.85), (4, 1, 0.5)], "every": {}, "ghostEvery": 0},
         "harmony": [
@@ -242,7 +245,7 @@ VARIATIONS = {
                              "highFb": 0.5, "highWet": 0.55, "room": 0.94}},
     },
     "breathing_fifths": {   # 60 BPM, open fifths, no bass, a soft pad-voice stab that swells
-        "title": "Breathing Fifths", "bpm": 60.0, "minutes": 12.0, "beats": False, "lufs": -17.0, "padsDb": -24.0,
+        "title": "Breathing Fifths", "energy": 1, "bpm": 60.0, "minutes": 12.0, "beats": False, "lufs": -17.0, "padsDb": -24.0,
         "key": "C (open fifths)",
         "bass": {"slots": [], "every": {}, "ghostEvery": 0},
         "harmony": [
@@ -260,7 +263,7 @@ VARIATIONS = {
                    "space": {"stabFb": 0.35, "stabWet": 0.5, "highFb": 0.55, "highWet": 0.6, "room": 0.95}},
     },
     "tide_pool": {     # 96 BPM, bright major-7 colours, quick mallets: sunlight on shallow water
-        "title": "Tide Pool", "bpm": 96.0, "minutes": 10.0, "beats": False, "lufs": -16.0, "padsDb": -27.0,
+        "title": "Tide Pool", "energy": 4, "bpm": 96.0, "minutes": 10.0, "beats": False, "lufs": -16.0, "padsDb": -27.0,
         "key": "F major (lydian colour)",
         "bass": {"slots": [(0, 0, 0.8), (3, 1, 0.5)], "every": {}, "ghostEvery": 0},
         "harmony": [
@@ -278,7 +281,7 @@ VARIATIONS = {
                    "space": {"stabFb": 0.4, "stabWet": 0.45, "highFb": 0.5, "highWet": 0.5, "room": 0.9}},
     },
     "night_loom": {    # 90 BPM, 7-cycle, dark muted plucks with a phrygian shadow: weaving in the dark
-        "title": "Night Loom", "bpm": 90.0, "minutes": 10.0, "beats": False, "lufs": -15.0, "padsDb": -30.0,
+        "title": "Night Loom", "energy": 4, "bpm": 90.0, "minutes": 10.0, "beats": False, "lufs": -15.0, "padsDb": -30.0,
         "key": "E minor (phrygian colour)", "cycle": 7, "windowSteps": 56,
         "bass": {"slots": [(0, 0, 0.9), (1, 0, 0.6), (4, 1, 0.7)], "every": {}, "ghostEvery": 0},
         "harmony": [
@@ -297,7 +300,7 @@ VARIATIONS = {
                              "highFb": 0.45, "highWet": 0.45, "room": 0.85}},
     },
     "glass_rain": {    # 108 BPM, 7-cycle, high mallets only, no bass: light, quick, airy
-        "title": "Glass Rain", "bpm": 108.0, "minutes": 10.0, "beats": False, "lufs": -17.0, "padsDb": -28.0,
+        "title": "Glass Rain", "energy": 4, "bpm": 108.0, "minutes": 10.0, "beats": False, "lufs": -17.0, "padsDb": -28.0,
         "key": "D major (pentatonic colour)", "cycle": 7, "windowSteps": 56,
         "bass": {"slots": [], "every": {}, "ghostEvery": 0},
         "harmony": [
@@ -315,7 +318,7 @@ VARIATIONS = {
                              "highFb": 0.5, "highWet": 0.5, "room": 0.9}},
     },
     "deep_current": {  # 70 BPM, low dorian swells interlocking with a sub, for sleep
-        "title": "Deep Current", "bpm": 70.0, "minutes": 15.0, "beats": False, "lufs": -18.0, "padsDb": -25.0,
+        "title": "Deep Current", "energy": 1, "bpm": 70.0, "minutes": 15.0, "beats": False, "lufs": -18.0, "padsDb": -25.0,
         "key": "D dorian (low register)",
         "bass": {"slots": [(0, 0, 0.8), (3, 1, 0.4)], "every": {}, "ghostEvery": 0},
         "harmony": [
@@ -331,6 +334,129 @@ VARIATIONS = {
         "voices": {"bass": {"decay": 0.9, "lp": 180}, "stab": {"kind": "soft", "decay": 0.9, "attack": 0.08, "cut": 500},
                    "high": {"decay": 0.5},
                    "space": {"stabFb": 0.35, "stabWet": 0.55, "highFb": 0.55, "highWet": 0.6, "room": 0.95}},
+    },
+    # ── themes: an environment and/or voices around the interlock ──────────────
+    "jungle": {        # 100 BPM, marimba-like mallets and log drums in a dense, living jungle
+        "title": "Jungle", "bpm": 100.0, "minutes": 10.0, "beats": False, "lufs": -14.0, "padsDb": -31.0,
+        "key": "D major pentatonic", "energy": 6,
+        "bass": {"slots": [(0, 0, 0.9), (3, 1, 0.6)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "D6/9",  "root": 50, "bass": [38, 45], "chord": [62, 66, 69, 71], "fifth": [69, 57], "high": [81, 86]},
+            {"name": "Bm7",   "root": 47, "bass": [35, 42], "chord": [59, 62, 66, 69], "fifth": [66, 54], "high": [81, 83]},
+            {"name": "Gmaj9", "root": 43, "bass": [31, 38], "chord": [59, 62, 66, 69], "fifth": [62, 50], "high": [81, 86]},
+            {"name": "A6sus", "root": 45, "bass": [33, 40], "chord": [57, 62, 64, 66], "fifth": [64, 52], "high": [83, 88]},
+        ],
+        "stab": {"slots": [(1, "chord", 0.7), (2, "root", 0.45), (3, "root", 0.5), (4, "fifth", 0.55)], "every": {"2": 2}},
+        "high": {"cycle": 10, "slots": [(3, 0, 0.5), (8, 1, 0.5)]},
+        "pads": {"chord": [38, 45, 54, 57], "bars": 16},
+        "perc": {"shaker": [0.6, 0.2, 0.4, 0.25], "log": [(0, 0, 1.0), (2, 1, 0.6), (3, 0, 0.5), (4, 1, 0.35)], "db": -28.0},
+        "texture": {"kind": "jungle", "db": -22.0},
+        "macroBreath": (0.35, 0.75, 16), "highSections": [(8, 250)],
+        "voices": {"bass": {"decay": 0.4, "lp": 240}, "stab": {"kind": "mallet", "decay": 0.3}, "high": {"decay": 0.25},
+                   "space": {"stabFb": 0.38, "stabWet": 0.4, "room": 0.85}},
+    },
+    "rain_forest": {   # 76 BPM, 7-cycle, soft mallets under steady rain, far birds, peepers, distant thunder
+        "title": "Rain Forest", "bpm": 76.0, "minutes": 12.0, "beats": False, "lufs": -17.0, "padsDb": -28.0,
+        "key": "E minor", "cycle": 7, "windowSteps": 56, "energy": 3,
+        "bass": {"slots": [(0, 0, 0.8), (4, 1, 0.45)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Em9",      "root": 52, "bass": [40, 47], "chord": [59, 62, 66, 67], "fifth": [71, 59], "high": [83, 86]},
+            {"name": "Cmaj7#11", "root": 48, "bass": [36, 43], "chord": [59, 64, 66, 67], "fifth": [67, 55], "high": [83, 88]},
+            {"name": "Am9",      "root": 45, "bass": [33, 40], "chord": [59, 60, 64, 67], "fifth": [64, 52], "high": [81, 83]},
+            {"name": "Bsus4",    "root": 47, "bass": [35, 42], "chord": [59, 64, 66, 71], "fifth": [66, 54], "high": [83, 88]},
+        ],
+        "stab": {"slots": [(2, "chord", 0.6), (5, "root", 0.4), (6, "fifth", 0.35)], "every": {}},
+        "high": {"cycle": 14, "slots": [(10, 1, 0.45)]},
+        "pads": {"chord": [40, 47, 54, 59], "bars": 14},
+        "texture": {"kind": "rainforest", "db": -22.0},
+        "vox": {"style": "choir", "voice": "alto", "vowels": ["u", "o"], "every": 4, "db": -36.0,
+                "range": (55, 69), "reverb": (0.95, 0.6)},
+        "macroBreath": (0.2, 0.5, 14), "highSections": [(12, 250)],
+        "voices": {"bass": {"decay": 0.7, "lp": 200}, "stab": {"kind": "mallet", "decay": 0.6}, "high": {"decay": 0.4},
+                   "space": {"stabDelay": (7, 4), "stabFb": 0.42, "stabWet": 0.5, "highDelay": (7, 14), "room": 0.93}},
+    },
+    "city_chaos": {    # 112 BPM, dark plucks and a shaker under a busy street, a soft voice floating over it
+        "title": "City Chaos", "bpm": 112.0, "minutes": 10.0, "beats": False, "lufs": -14.0, "padsDb": -32.0,
+        "key": "C minor", "energy": 7,
+        "bass": {"slots": [(0, 0, 1.0), (1, 0, 0.6), (3, 1, 0.8)], "every": {}, "ghostEvery": 20},
+        "harmony": [
+            {"name": "Cm9",    "root": 48, "bass": [36, 43], "chord": [63, 67, 70, 74], "fifth": [67, 55], "high": [84, 87]},
+            {"name": "Abmaj7", "root": 44, "bass": [32, 39], "chord": [63, 67, 68, 72], "fifth": [63, 51], "high": [84, 87]},
+            {"name": "Fm9",    "root": 41, "bass": [29, 36], "chord": [60, 63, 67, 68], "fifth": [60, 48], "high": [84, 87]},
+            {"name": "G7sus",  "root": 43, "bass": [31, 38], "chord": [62, 65, 67, 72], "fifth": [62, 50], "high": [86, 89]},
+        ],
+        "stab": {"slots": [(1, "chord", 0.9), (2, "root", 0.4), (3, "root", 0.6), (4, "fifth", 0.6)], "every": {"2": 2}},
+        "high": {"cycle": 10, "slots": [(4, 1, 0.6), (9, 1, 0.5)]},
+        "pads": {"chord": [36, 43, 51, 55], "bars": 12},
+        "perc": {"shaker": [0.6, 0.2, 0.4, 0.25], "log": [], "db": -33.0},
+        "texture": {"kind": "city_chaos", "db": -21.0},
+        "vox": {"style": "solo", "voice": "alto", "vowels": ["a", "o", "u"], "every": 2, "db": -28.0,
+                "range": (60, 74), "breath": 0.35, "phraseCycles": [3, 2, 4], "reverb": (0.85, 0.4)},
+        "macroBreath": (0.35, 0.8, 12), "highSections": [(8, 250)],
+        "voices": {"bass": {"decay": 0.25, "lp": 280}, "stab": {"kind": "saw", "decay": 0.12, "cut": 380, "attack": 0.002},
+                   "space": {"stabFb": 0.35, "stabWet": 0.35, "room": 0.8}},
+    },
+    "atmospheric_voices": {   # 64 BPM, a slow choir in a vast reverb over wind, the interlock barely there
+        "title": "Atmospheric Voices", "bpm": 64.0, "minutes": 12.0, "beats": False, "lufs": -17.0, "padsDb": -31.0,
+        "key": "A minor", "cycle": 7, "windowSteps": 56, "energy": 2,
+        "bass": {"slots": [(0, 0, 0.6)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Am(add9)", "root": 45, "bass": [33, 40], "chord": [57, 60, 64, 71], "fifth": [64, 52], "high": [83, 88]},
+            {"name": "Fmaj7",    "root": 41, "bass": [29, 36], "chord": [53, 57, 60, 64], "fifth": [60, 48], "high": [81, 84]},
+            {"name": "Cmaj7",    "root": 48, "bass": [36, 43], "chord": [55, 59, 60, 64], "fifth": [67, 55], "high": [83, 86]},
+            {"name": "Em7",      "root": 40, "bass": [28, 35], "chord": [55, 59, 62, 64], "fifth": [59, 47], "high": [79, 83]},
+        ],
+        "stab": {"slots": [(2, "chord", 0.5), (5, "fifth", 0.35)], "every": {}},
+        "high": {"cycle": 14, "slots": [(10, 1, 0.4)]},
+        "pads": {"chord": [33, 40, 47, 52], "bars": 14},
+        "texture": {"kind": "wind", "db": -34.0},
+        "vox": {"style": "choir", "voice": "alto", "vowels": ["a", "o", "u", "o"], "every": 1, "db": -23.0,
+                "range": (55, 72), "reverb": (0.97, 0.7)},
+        "macroBreath": (0.2, 0.5, 14), "highSections": [(14, 250)],
+        "voices": {"bass": {"decay": 1.0, "lp": 180}, "stab": {"kind": "soft", "decay": 1.0, "attack": 0.05, "cut": 600},
+                   "high": {"decay": 0.5},
+                   "space": {"stabDelay": (7, 4), "stabFb": 0.4, "stabWet": 0.55, "highDelay": (7, 14), "room": 0.95}},
+    },
+    "neon_rain": {     # 84 BPM, 7-cycle plucks, rain on a quiet city street, a breathy high voice with long echoes
+        "title": "Neon Rain", "bpm": 84.0, "minutes": 10.0, "beats": False, "lufs": -15.0, "padsDb": -30.0,
+        "key": "F minor", "cycle": 7, "windowSteps": 56, "energy": 5,
+        "bass": {"slots": [(0, 0, 0.9), (4, 1, 0.5)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Fm9",    "root": 41, "bass": [29, 36], "chord": [56, 60, 63, 67], "fifth": [60, 48], "high": [84, 87]},
+            {"name": "Dbmaj9", "root": 37, "bass": [37, 44], "chord": [60, 63, 65, 68], "fifth": [56, 44], "high": [84, 87]},
+            {"name": "Bbm9",   "root": 46, "bass": [34, 41], "chord": [60, 61, 65, 68], "fifth": [65, 53], "high": [84, 89]},
+            {"name": "Cm7",    "root": 48, "bass": [36, 43], "chord": [58, 60, 63, 67], "fifth": [67, 55], "high": [82, 87]},
+        ],
+        "stab": {"slots": [(2, "chord", 0.8), (3, "root", 0.4), (5, "root", 0.55), (6, "fifth", 0.5)], "every": {}},
+        "high": {"cycle": 14, "slots": [(5, 0, 0.4), (12, 1, 0.5)]},
+        "pads": {"chord": [41, 48, 56, 60], "bars": 14},
+        "perc": {"shaker": [0.4, 0.12, 0.25, 0.12], "log": [], "db": -33.0},
+        "texture": {"kind": "city_rain", "db": -23.0},
+        "vox": {"style": "solo", "voice": "soprano", "vowels": ["o", "u", "a"], "every": 2, "db": -29.0,
+                "range": (65, 79), "breath": 0.45, "phraseCycles": [4, 2, 6], "reverb": (0.93, 0.55)},
+        "macroBreath": (0.25, 0.6, 14), "highSections": [(12, 250)],
+        "voices": {"bass": {"decay": 0.5, "lp": 230}, "stab": {"kind": "saw", "decay": 0.16, "cut": 340, "attack": 0.003},
+                   "space": {"stabDelay": (7, 4), "stabFb": 0.42, "stabWet": 0.42, "highDelay": (7, 14), "room": 0.88}},
+    },
+    "night_whispers": {   # 66 BPM, crickets and frogs at night, whispered vowels drifting in a big space
+        "title": "Night Whispers", "bpm": 66.0, "minutes": 12.0, "beats": False, "lufs": -18.0, "padsDb": -28.0,
+        "key": "D minor", "energy": 2,
+        "bass": {"slots": [(0, 0, 0.7)], "every": {}, "ghostEvery": 0},
+        "harmony": [
+            {"name": "Dm(add9)", "root": 50, "bass": [38, 45], "chord": [57, 62, 64, 65], "fifth": [69, 57], "high": [81, 88]},
+            {"name": "Bbmaj7",   "root": 46, "bass": [34, 41], "chord": [57, 58, 62, 65], "fifth": [65, 53], "high": [81, 86]},
+            {"name": "Gm9",      "root": 43, "bass": [31, 38], "chord": [57, 58, 62, 65], "fifth": [62, 50], "high": [81, 86]},
+            {"name": "Asus4",    "root": 45, "bass": [33, 40], "chord": [57, 62, 64, 69], "fifth": [64, 52], "high": [83, 88]},
+        ],
+        "stab": {"slots": [(1, "chord", 0.5), (4, "fifth", 0.35)], "every": {}},
+        "high": {"cycle": 10, "slots": [(9, 1, 0.35)]},
+        "pads": {"chord": [38, 45, 50, 57], "bars": 12},
+        "texture": {"kind": "night", "db": -31.0},
+        "vox": {"style": "whisper", "voice": "soprano", "vowels": ["u", "o", "a"], "every": 2, "db": -33.0,
+                "range": (60, 76), "phraseCycles": [4, 3, 5], "reverb": (0.96, 0.65)},
+        "macroBreath": (0.15, 0.45, 12), "highSections": [(14, 250)],
+        "voices": {"bass": {"decay": 0.9, "lp": 190}, "stab": {"kind": "mallet", "decay": 0.7}, "high": {"decay": 0.5},
+                   "space": {"stabFb": 0.4, "stabWet": 0.55, "room": 0.94}},
     },
 }
 
@@ -370,6 +496,18 @@ AUTO_FORM = [
     (0.86, {"high": 0}),                                                    # winding down
     (0.93, {"bass": 0, "air": 0.5}),                                        # only interlock and bed remain
 ]
+# Themes open with the environment alone, let the music grow in it, and hand back to it at the end.
+THEME_FORM = [
+    (0.00, {"tex": 1, "pads": 0, "bass": 0, "stabs": 0, "high": 0, "vox": 0, "perc": 0, "air": 0.5}),
+    (0.05, {"pads": 1}),
+    (0.10, {"bass": 1}),
+    (0.15, {"stabs": 1, "perc": 0.6}),
+    (0.25, {"vox": 1, "high": 1, "perc": 1, "air": 1}),
+    (0.48, {"stabs": 0.5, "vox": 0, "perc": 0.3}),                        # the environment comes forward
+    (0.58, {"stabs": 1, "vox": 1, "perc": 1}),
+    (0.82, {"vox": 0, "high": 0, "perc": 0}),
+    (0.90, {"bass": 0, "stabs": 0, "air": 0.5}),                         # ends as it began: the place
+]
 ACCENTS = [1.0, 0.6, 0.8]          # a 3-step accent cycle on the interlock: 3 against C against 16
 
 
@@ -397,6 +535,78 @@ def render_air(n, macro, rng):
     x = rng.standard_normal((n, 2))
     x = sosfilt(butter(2, [4500, 13000], "bandpass", fs=SR, output="sos"), x, axis=0)
     return x * (0.25 + 0.75 * macro)[:, None]
+
+
+def render_perc(n, n_bars, piece, rng):
+    """Soft hand percussion: a shaker on the 16-step grid, log drums on the cycle."""
+    p, C, out = piece["perc"], piece["cycle"], np.zeros((n, 2))
+    tt = np.arange(int(0.09 * SR)) / SR
+    tl = np.arange(int(0.6 * SR)) / SR
+    for k in range((n_bars - 1) * 16):
+        v = p["shaker"][k % 4] * rng.uniform(0.75, 1.0) if p.get("shaker") else 0
+        if v > 0:
+            y = rng.standard_normal(len(tt)) * np.minimum(1, tt / 0.008) * np.exp(-tt / 0.03) * v
+            add(out[:, 0], at(k), y * 0.8)
+            add(out[:, 1], at(k), y * 1.2)
+        for s, idx, lv in p.get("log", []):
+            if k % C == s:
+                w = window(k, piece)
+                f = hz(w["root"] + 12 + (7 if idx else 0))
+                ph = 2 * np.pi * np.cumsum(f * (1 + 0.5 * np.exp(-tl / 0.012))) / SR
+                y = (np.sin(ph) + 0.3 * np.sin(2.3 * ph) * np.exp(-tl / 0.04)) * np.exp(-tl / 0.12) * lv
+                pan = -0.35 if idx else 0.25
+                add(out[:, 0], at(k), y * (1 - pan))
+                add(out[:, 1], at(k), y * (1 + pan))
+    out[:, 0] = out[:, 0]
+    sh = sosfilt(butter(2, [3500, 10000], "bandpass", fs=SR, output="sos"), out, axis=0)
+    lo = sosfilt(butter(2, 3500, "lowpass", fs=SR, output="sos"), out, axis=0)
+    return sh + lo
+
+
+def _vox_pitches(chord_midis, lo, hi):
+    pcs = {m % 12 for m in chord_midis}
+    return [m for m in range(lo, hi + 1) if m % 12 in pcs]
+
+
+def render_vox(n, n_bars, piece, rng):
+    """Voices on the harmony windows: a held choir, a solo phrase, or whispered vowels. Phrases start on
+    cycle boundaries and last whole cycles, so even the voice sits on the polymeter."""
+    v, C, W = piece["vox"], piece["cycle"], piece["windowSteps"]
+    out = np.zeros((n, 2))
+    style, lo, hi = v["style"], *v["range"]
+    total = (n_bars - 2) * 16
+    prev = None
+    for wi, k0 in enumerate(range(0, total, W)):
+        if wi % v["every"]:
+            continue
+        w = window(k0, piece)
+        cands = _vox_pitches(w["chord"] + [w["root"]], lo, hi)
+        vowel = v["vowels"][(wi // v["every"]) % len(v["vowels"])]
+        if style == "choir":
+            notes = sorted(rng.choice(cands, size=min(3, len(cands)), replace=False))
+            dur = W * v["every"] * STEP * 0.85
+            y = voices.choir([int(m) for m in notes], dur, SR, rng, vowel, v["voice"], breath=0.3)
+            add(out, at(k0), y)
+            continue
+        k = k0 + C * int(rng.integers(0, 2))
+        for cyc in v.get("phraseCycles", [3, 2, 4]):
+            if k >= total:
+                break
+            if prev is None:
+                m = cands[len(cands) // 2]
+            else:
+                near = [c for c in cands if 0 < abs(c - prev) <= 5] or cands
+                m = near[rng.integers(len(near))]
+            dur = cyc * C * STEP
+            y = voices.sing(m, dur * 0.9, SR, rng, v["vowels"][rng.integers(len(v["vowels"]))], v["voice"],
+                            breath=v.get("breath", 0.3), attack=0.25 if style == "solo" else 0.5,
+                            release=1.0, glide_from=prev if style == "solo" else None, whisper=style == "whisper")
+            pan = rng.uniform(-0.25, 0.25)
+            add(out, at(k), np.stack([y * np.sqrt((1 - pan) / 2), y * np.sqrt((1 + pan) / 2)], 1))
+            prev = m
+            k += cyc * C + C * int(rng.integers(0, 2))
+    room, wet = v["reverb"]
+    return space(out, (C, 2 * C), 0.35, wet, room, dry=0.7)
 
 
 # ── voices ─────────────────────────────────────────────────────────────────────
@@ -603,7 +813,7 @@ def render(name, a):
     if a.no_beats:
         piece["beats"] = False
     if not piece["beats"]:                            # the meditative defaults
-        piece.setdefault("form", AUTO_FORM)
+        piece.setdefault("form", THEME_FORM if ("texture" in piece or "vox" in piece) else AUTO_FORM)
         piece.setdefault("accents", ACCENTS)
         piece.setdefault("airDb", -50.0)
     STEP = 15.0 / piece["bpm"]
@@ -630,6 +840,9 @@ def render(name, a):
     high = render_high(n, n_bars, piece)
     pads = render_pads(n, piece, rng) if use_pads else np.zeros((n, 2))
     air = render_air(n, macro, rng) if piece.get("airDb") is not None else None
+    perc = render_perc(n, n_bars, piece, rng) if "perc" in piece else None
+    tex = textures.render(piece["texture"]["kind"], n, SR, rng) if "texture" in piece else None
+    vox = render_vox(n, n_bars, piece, rng) if "vox" in piece else None
 
     sp = vo["space"]
     stabs = space(stabs, sp["stabDelay"], sp["stabFb"], sp["stabWet"], sp["room"])
@@ -664,6 +877,12 @@ def render(name, a):
         stems["pads"] = set_level(pads, pads_db, busy)
     if air is not None:
         stems["air"] = set_level(air, piece["airDb"], busy)
+    if perc is not None:
+        stems["perc"] = set_level(perc, piece["perc"]["db"], busy)
+    if tex is not None:
+        stems["tex"] = set_level(tex, piece["texture"]["db"], n)
+    if vox is not None:
+        stems["vox"] = set_level(vox, piece["vox"]["db"], busy)
     if piece.get("form"):
         gains, R = form_gains(piece, n, n_bars)
         for k, g in gains.items():
@@ -690,7 +909,7 @@ def render(name, a):
     (out / "sequence.json").write_text(json.dumps({**piece, "variation": name, "bars": n_bars,
                                                    "bassNotes": len(bev), "stabs": len(sev)}, indent=1))
     peak_sum = 20 * np.log10(np.abs(raw * gain).max())
-    print(f"{name:20s} {out.relative_to(ROOT)}  {piece['bpm']:.0f} BPM  {n_bars} bars  {n / SR / 60:.2f} min  "
+    print(f"{name:20s} {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}  {piece['bpm']:.0f} BPM  {n_bars} bars  {n / SR / 60:.2f} min  "
           f"{meter.integrated_loudness(mix):.1f} LUFS  pre-limiter peak {peak_sum:+.1f} dBFS")
 
 
