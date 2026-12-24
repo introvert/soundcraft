@@ -27,7 +27,8 @@ program format and `release.py` live there), Surge XT and ffmpeg, the same as
 ## What it does
 
 - **Library.** Saved programs (`programs/`) and the built-in themes from
-  `compose/themes.py`, loaded live, as starting points. A dot marks slugs
+  `compose/themes.py` (or the approved program that replaced one, in
+  `compose/programs/`), loaded live, as starting points. A dot marks slugs
   that have a render.
 - **Editor**, in tabs (Sound, Harmony, Layers, Space, Events, Arp, Advanced):
   - Chords: type a chord name (`Am9`, `Fmaj7`, `G6/9`, `C/E`) for a spread
@@ -82,10 +83,17 @@ app binary) stays a command: see soundfocus-app `docs/SOUNDSCAPE_PIPELINE.md`.
 | `server.py` | stdlib HTTP server + JSON API, job runner |
 | `render_job.py` | one job (subprocess): `full`, a single `pad`/`air`/`arp` loop, or `approve` |
 | `program.py` | re-exports the program format from soundfocus-app `generation/compose/program.py` |
-| `web/` | the UI (no build step): `app.js` editor, `sketch.js` Web Audio sketch, `music.js` note names |
-| `test_studio.py` | round-trips every built-in theme, validation, API (`python -m pytest studio/`) |
+| `web/` | the UI (no build step, ES modules): `app.js` entry (library, save, validation), `state.js` undo/redo, `editor.js` tabs, `widgets.js` controls, `model.js` program rules, `sketch.js` Web Audio sketch, `jobs.js` renders and Listen, `music.js` note and chord names |
+| `web_smoke.mjs` | browser smoke test against a running server: `node studio/web_smoke.mjs http://127.0.0.1:8765` (needs Playwright) |
+| `test_studio.py` | round-trips every built-in theme, validation, API, file serving, render jobs with a fake renderer (`python -m pytest studio/`) |
 
-API: `GET /api/env`, `GET /api/programs`, `GET|PUT /api/programs/<slug>`
+API: `GET /api/env`, `GET /api/programs`, `GET|PUT|DELETE /api/programs/<slug>`
 (`?source=builtin` to read a theme), `POST /api/validate`, `POST /api/jobs`
-`{program, kind: full|pad|air|arp, index, minutes}`, `GET /api/jobs/<id>`,
-`DELETE /api/jobs/<id>` (cancel), `GET /api/renders/<slug>`, `GET /renders/<slug>/<file>`.
+`{program, kind: full|pad|air|arp|approve, index, minutes, notes}` (`index`:
+pad 0–3, air 0–1, arp 0–3; `minutes` 0.5–30, default 3; `notes` for approve),
+`GET /api/jobs` (the last 20), `GET /api/jobs/<id>`, `DELETE /api/jobs/<id>`
+(cancel: stops the job and its child processes; it ends `failed` with stage
+`cancelled`), `GET /api/renders/<slug>`, `GET /renders/<slug>/<file>` (with
+`Range`, so players can seek). Errors are JSON: `{"error": …}` or
+`{"errors": […]}`; bodies over 2 MB get 413. Requests whose `Host` or `Origin`
+isn't localhost get 403 (DNS rebinding, other sites' pages).

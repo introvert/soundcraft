@@ -16,6 +16,10 @@
     <span class="dirty" id="docDirty" hidden>unsaved</span>
   </div>
   <div class="actions">
+    <button id="btnUndo" class="ghost icon" title="Undo (⌘Z)" aria-label="Undo" disabled>↶</button>
+    <button id="btnRedo" class="ghost icon" title="Redo (⇧⌘Z)" aria-label="Redo" disabled>↷</button>
+    <button id="btnDuplicate" class="ghost" title="Copy this program under a new slug">Duplicate</button>
+    <button id="btnDelete" class="ghost" title="Delete programs/&lt;slug&gt;.json (renders are kept)" hidden>Delete</button>
     <button id="btnImport" class="ghost" title="Load a program .json from disk">Import</button>
     <button id="btnExport" class="ghost" title="Download this program as .json">Download</button>
     <button id="btnSave" class="primary" title="Save to programs/&lt;slug&gt;.json (⌘S)">Save</button>
@@ -29,7 +33,7 @@
       <h2>Programs</h2>
       <button id="btnNew" class="small">New</button>
     </div>
-    <input id="libFilter" class="lib-filter" placeholder="Filter…" autocomplete="off">
+    <input id="libFilter" class="lib-filter" placeholder="Filter…" autocomplete="off" aria-label="Filter programs">
     <h3>Saved <small>programs/</small></h3>
     <ul id="libSaved" class="lib-list"></ul>
     <h3>Built-in themes <small>compose/themes.py</small></h3>
@@ -47,7 +51,7 @@
       <h2>Sketch <small>instant, in the browser</small></h2>
       <p class="hint">A rough Web Audio stand-in for the harmony, bands, air, events and arp, so you can hear edits immediately. Instruments are not Surge: render below for the real sound.</p>
       <div class="row">
-        <button id="btnSketch" class="primary wide">▶ Play sketch</button>
+        <button id="btnSketch" class="primary wide" aria-pressed="false">▶ Play sketch</button>
       </div>
       <div class="row">
         <label class="inline">Chord length <select id="sketchLen">
@@ -68,13 +72,13 @@
           <label class="inline">Preview <select id="renderMinutes">
             <option value="1">1 min</option><option value="3" selected>3 min</option>
             <option value="6">6 min</option><option value="15">15 min</option></select></label>
-          <button id="btnBuild" class="primary">Build + preview</button>
+          <button id="btnBuild" class="primary" data-needs-valid>Build + preview</button>
         </div>
       </div>
       <div class="job" id="job" hidden>
         <div class="job-head"><span class="spinner" id="jobSpin"></span><span id="jobStage"></span>
           <span class="muted" id="jobElapsed"></span><button id="btnCancel" class="small ghost">Cancel</button></div>
-        <pre class="log" id="jobLog"></pre>
+        <pre class="log" id="jobLog" tabindex="0" aria-label="Render log"></pre>
       </div>
     </div>
 
@@ -96,8 +100,8 @@
   </form>
 </dialog>
 
-<script src="/music.js"></script>
-<script src="/sketch.js"></script>
-<script src="/app.js"></script>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -6,11 +6,15 @@ crash stay out of the server). Prints progress lines; the server streams them.
     python render_job.py <program.json> <out_dir> pad   --index 0     # one chord, raw (unmastered)
     python render_job.py <program.json> <out_dir> air   --index 0
     python render_job.py <program.json> <out_dir> arp   --index 0
+    python render_job.py <program.json> <out_dir> approve --notes="what was checked"
 
 `full` is the real pipeline: compose.build (render, master, encode, manifest,
 QA) into generation/output/packs/deepwave.<slug>/, then compose.preview into
 <out_dir> (mix.wav, mix_open.wav, mix_shipped.wav, stems/, layers/,
 preview.json). The program used is copied next to the audio as program.json.
+`approve` runs release.py approve (its gates) on the build of this program's
+packVersion and copies the program into the app repo's compose/programs/.
+Exit status 0 = done; anything else = failed (the log says why).
 """
 from __future__ import annotations
 
@@ -30,7 +34,7 @@ sys.path.insert(0, str(HERE))
 import program as programs                             # noqa: E402
 
 
-def main(argv: list[str] | None = None) -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("program", type=Path)
     ap.add_argument("out", type=Path)
@@ -38,8 +42,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--index", type=int, default=0)
     ap.add_argument("--minutes", type=float, default=3.0)
     ap.add_argument("--kbps", type=int, default=None, help="default: the app's shipping bitrate")
-    ap.add_argument("--notes", default="", help="approve: what was checked")
-    args = ap.parse_args(argv)
+    ap.add_argument("--notes", default="", help="approve: what was checked (pass as --notes=…)")
+    return ap.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
 
     prog = json.loads(args.program.read_text())
     theme = programs.to_theme(prog)
@@ -65,9 +73,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.kind == "full":
-        from compose import build, preview
+        from compose import build, library, preview
         print(f"@stage build {theme.slug}", flush=True)
         pack_dir, report = build.build(theme, args.kbps or build.PAD_KBPS)
+        if (latest := library.pack_dir(theme.slug)) != pack_dir:   # preview plays the highest built version
+            print(f"⚠ preview plays {latest.name}, not the {pack_dir.name} just built: a higher packVersion "
+                  f"was built before (remove {latest} or raise packVersion)", flush=True)
         print(f"@stage preview {args.minutes:g} min", flush=True)
         preview.preview(theme.slug, args.minutes, args.out)
         (args.out / "program.json").write_text(json.dumps(prog, indent=2, ensure_ascii=False) + "\n")
@@ -82,9 +93,14 @@ def main(argv: list[str] | None = None) -> int:
 
     import soundfile as sf
     from compose import render
-    fn = {"pad": render.render_pad, "air": render.render_air, "arp": render.render_arp}[args.kind]
+    fn, n = {"pad": (render.render_pad, render.N_PADS), "air": (render.render_air, render.N_AIRS),
+             "arp": (render.render_arp, render.N_ARPS)}[args.kind]
     if args.kind == "arp" and not theme.arp:
-        raise SystemExit("this program has no arp")
+        print("✗ this program has no arp", flush=True)
+        return 1
+    if not 0 <= args.index < n:
+        print(f"✗ {args.kind} index {args.index}: there are {n} ({args.kind}1–{args.kind}{n})", flush=True)
+        return 1
     print(f"@stage render {args.kind}{args.index + 1}", flush=True)
     y = fn(theme, args.index)
     peak = float(abs(y).max()) or 1.0

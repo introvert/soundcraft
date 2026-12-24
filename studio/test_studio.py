@@ -5,15 +5,21 @@
 """
 from __future__ import annotations
 
+import http.client
 import json
+import os
+import sys
+import textwrap
 import threading
+import time
 import urllib.error
 import urllib.request
 
 import pytest
 
-import server
-import program as programs
+import server                                          # first: puts generation/ on sys.path
+import program as programs                             # noqa: E402,I001
+import render_job                                      # noqa: E402
 
 themes = pytest.importorskip("compose.themes", reason="needs the soundfocus-app generation checkout")
 
@@ -56,10 +62,14 @@ def test_to_theme_refuses_invalid():
 def studio(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "PROGRAMS", tmp_path / "programs")
     monkeypatch.setattr(server, "RENDERS", tmp_path / "renders")
+    monkeypatch.setattr(server, "JOBS", server.Jobs())
     srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_address[1]}", tmp_path
+    server.JOBS.shutdown(wait=2)
     srv.shutdown()
+    srv.server_close()
 
 
 def _call(url, method="GET", body=None):
@@ -136,3 +146,344 @@ def test_api_refuses_other_sites(studio):
     ok = urllib.request.Request(url, headers={"Origin": base})
     with urllib.request.urlopen(ok) as r:
         assert r.status == 200
+
+
+# ── request handling ───────────────────────────────────────────────────────────
+
+def _raw(base, method, path, headers=None, body=b""):
+    """A request with exactly these headers (urllib would fix Content-Length up)."""
+    host, port = base.removeprefix("http://").split(":")
+    c = http.client.HTTPConnection(host, int(port), timeout=10)
+    c.putrequest(method, path, skip_host="Host" in (headers or {}))
+    for k, v in (headers or {}).items():
+        c.putheader(k, v)
+    c.endheaders(body or None)
+    r = c.getresponse()
+    data = r.read()
+    c.close()
+    return r.status, dict(r.getheaders()), data
+
+
+def test_body_limits(studio):
+    base, _ = studio
+    status, _, data = _raw(base, "POST", "/api/validate", {"Content-Length": str(server.MAX_BODY + 1)})
+    assert status == 413 and "too large" in json.loads(data)["errors"][0]
+    assert _raw(base, "POST", "/api/validate", {"Content-Length": "-1"})[0] == 400
+    assert _raw(base, "POST", "/api/validate", {"Content-Length": "abc"})[0] == 400
+    status, _, data = _raw(base, "PUT", "/api/programs/my_ocean", {"Content-Length": "5"}, b"{nope")
+    assert status == 400 and "invalid JSON" in json.loads(data)["errors"][0]
+
+
+def test_unknown_routes_and_errors_are_json(studio, monkeypatch):
+    base, _ = studio
+    assert _call(f"{base}/api/nope") == (404, {"error": "not found"})
+    assert _call(f"{base}/api/jobs/doesnotexist")[0] == 404
+    assert _call(f"{base}/api/programs", "POST", {})[0] == 404
+    monkeypatch.setattr(server, "list_programs", lambda: 1 / 0)
+    status, body = _call(f"{base}/api/programs")
+    assert status == 500 and "internal error" in body["error"]
+
+
+def test_broken_saved_program_does_not_break_the_library(studio):
+    base, tmp = studio
+    (tmp / "programs").mkdir()
+    (tmp / "programs" / "broken.json").write_text("{not json")
+    (tmp / "programs" / "listy.json").write_text("[1, 2]")
+    status, lib = _call(f"{base}/api/programs")
+    assert status == 200 and lib["saved"] == []
+    assert _call(f"{base}/api/programs/broken")[0] == 404
+
+
+def test_host_name():
+    assert server.host_name("127.0.0.1:8765") == "127.0.0.1"
+    assert server.host_name("LOCALHOST") == "localhost"
+    assert server.host_name("[::1]:8765") == "::1"
+    assert server.host_name("[::1]") == "::1"
+    assert server.host_name("evil.example:80") == "evil.example"
+
+
+def test_ipv6_host_without_port_is_local(studio):
+    base, _ = studio
+    assert _raw(base, "GET", "/api/jobs", {"Host": "[::1]"})[0] == 200
+
+
+# ── files: traversal, symlinks, ranges ─────────────────────────────────────────
+
+@pytest.fixture()
+def wav(studio):
+    base, tmp = studio
+    d = tmp / "renders" / "deep_ocean"
+    d.mkdir(parents=True)
+    data = bytes(range(256)) * 4                       # 1024 bytes
+    (d / "mix.wav").write_bytes(data)
+    return base, tmp, data
+
+
+def test_render_paths_stay_inside_the_render_dir(wav):
+    base, tmp, _ = wav
+    (tmp / "secret.txt").write_text("secret")
+    (tmp / "renders" / "deep_ocean" / "link.txt").symlink_to(tmp / "secret.txt")
+    for path in ("/renders/deep_ocean/..%2F..%2Fsecret.txt", "/renders/deep_ocean/%2e%2e/%2e%2e/secret.txt",
+                 "/renders/deep_ocean/link.txt", "/renders/deep_ocean/x%00.wav",
+                 "/renders/deep_ocean/%2Fetc%2Fpasswd", "/..%2Fserver.py", "/%2e%2e/server.py"):
+        status, _, data = _raw(base, "GET", path)
+        assert status in (400, 404) and b"secret" not in data and b"import" not in data, path
+    assert _raw(base, "GET", "/renders/deep_ocean/nothing.wav")[0] == 404
+    (tmp / "renders" / "deep_ocean" / "stems").mkdir()
+    assert _raw(base, "GET", "/renders/deep_ocean/stems")[0] == 404       # a directory
+
+
+def test_wav_range_requests(wav):
+    base, _, data = wav
+    url = "/renders/deep_ocean/mix.wav"
+    status, h, body = _raw(base, "GET", url)
+    assert status == 200 and body == data and h["Content-Type"] == "audio/wav" and h["Accept-Ranges"] == "bytes"
+    status, h, body = _raw(base, "GET", url, {"Range": "bytes=10-19"})
+    assert status == 206 and body == data[10:20] and h["Content-Range"] == "bytes 10-19/1024"
+    status, h, body = _raw(base, "GET", url, {"Range": "bytes=1000-"})
+    assert status == 206 and body == data[1000:] and h["Content-Length"] == "24"
+    status, h, body = _raw(base, "GET", url, {"Range": "bytes=-4"})
+    assert status == 206 and body == data[-4:]
+    status, h, body = _raw(base, "GET", url, {"Range": "bytes=1000-5000"})
+    assert status == 206 and body == data[1000:]
+    status, h, _ = _raw(base, "GET", url, {"Range": "bytes=1024-"})
+    assert status == 416 and h["Content-Range"] == "bytes */1024"
+    for ignored in ("bytes=20-10", "bytes=0-1,5-6", "items=0-1", "bytes=-"):
+        status, _, body = _raw(base, "GET", url, {"Range": ignored})
+        assert status == 200 and body == data, ignored
+    status, h, body = _raw(base, "HEAD", url)
+    assert status == 200 and body == b"" and h["Content-Length"] == "1024"
+
+
+def test_static_files(studio):
+    base, _ = studio
+    status, h, body = _raw(base, "GET", "/")
+    assert status == 200 and h["Content-Type"].startswith("text/html") and b"<" in body
+    status, h, _ = _raw(base, "GET", "/app.js")
+    assert status == 200 and h["Content-Type"].startswith("text/javascript")
+
+
+# ── render jobs (a fake render_job: no Surge here) ─────────────────────────────
+
+@pytest.fixture()
+def fake_render(monkeypatch):
+    """Jobs run a Python snippet instead of render_job.py, with render_job's
+    real arguments in sys.argv[1:]. Call the fixture with the snippet."""
+    real, snippet = server.render_command, {}
+
+    def command(*args):
+        return [sys.executable, "-c", snippet["code"], *real(*args)[3:]]
+    monkeypatch.setattr(server, "render_command", command)
+    return lambda code: snippet.__setitem__("code", textwrap.dedent(code))
+
+
+def _wait(base, job_id, timeout=10):
+    end = time.time() + timeout
+    while time.time() < end:
+        job = _call(f"{base}/api/jobs/{job_id}")[1]
+        if job["status"] != "running":
+            return job
+        time.sleep(0.05)
+    raise AssertionError(f"job still running: {job}")
+
+
+def _builtin(base, slug="deep_ocean"):
+    return _call(f"{base}/api/programs/{slug}?source=builtin")[1]
+
+
+def test_job_runs_and_reports(studio, fake_render):
+    base, _ = studio
+    fake_render(r"""
+        import json, sys
+        prog = json.load(open(sys.argv[1]))
+        print("@stage build", prog["slug"]); print(" ".join(sys.argv[3:]))
+        sys.stdout.flush(); sys.stdout.buffer.write(b"bad utf-8: \xff\n")
+    """)
+    status, job = _call(f"{base}/api/jobs", "POST", {"program": _builtin(base), "kind": "pad", "index": 2,
+                                                       "minutes": None, "notes": "-loud"})
+    assert status == 202 and job["status"] == "running" and job["minutes"] == 3.0
+    job = _wait(base, job["id"])
+    assert job["status"] == "done" and job["stage"] == "done", job
+    assert job["log"][:2] == ["@stage build deep_ocean", "pad --index 2 --minutes 3.0 --notes=-loud"]
+    assert job["log"][2].startswith("bad utf-8")      # undecodable output doesn't stall the job
+    assert [j["id"] for j in _call(f"{base}/api/jobs")[1]] == [job["id"]]
+
+
+def test_job_failure(studio, fake_render):
+    base, _ = studio
+    fake_render("import sys; print('boom'); sys.exit(3)")
+    job = _call(f"{base}/api/jobs", "POST", {"program": _builtin(base), "kind": "full"})[1]
+    job = _wait(base, job["id"])
+    assert job["status"] == "failed" and job["stage"] == "failed (exit 3)" and job["log"] == ["boom"]
+
+
+def test_one_job_at_a_time_and_cancel_stops_the_whole_job(studio, fake_render):
+    base, _ = studio
+    fake_render("""
+        import subprocess, sys, time
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        print("@stage rendering"); print(child.pid, flush=True)
+        time.sleep(60)
+    """)
+    prog = _builtin(base)
+    job = _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "full"})[1]
+    status, body = _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "air", "index": 1})
+    assert status == 409 and "already running" in body["errors"][0]
+    for _ in range(200):                               # wait for the grandchild's pid
+        log = _call(f"{base}/api/jobs/{job['id']}")[1]["log"]
+        if len(log) >= 2:
+            break
+        time.sleep(0.05)
+    child = int(log[1])
+    assert _call(f"{base}/api/jobs/{job['id']}", "DELETE")[1] == {"cancelled": True}
+    done = _wait(base, job["id"])
+    assert done["status"] == "failed" and done["stage"] == "cancelled"
+    assert _call(f"{base}/api/jobs/{job['id']}", "DELETE")[1] == {"cancelled": False}
+    if os.name == "posix":                             # its process group went too (ffmpeg & co.)
+        for _ in range(100):
+            try:
+                os.kill(child, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.05)
+        else:
+            raise AssertionError("the render's child process survived the cancel")
+    fake_render("print('ok')")                         # and the slot is free again
+    assert _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "full"})[0] == 202
+
+
+def test_old_jobs_are_forgotten(studio, fake_render, monkeypatch):
+    base, _ = studio
+    monkeypatch.setattr(server, "KEEP_JOBS", 2)
+    fake_render("print('ok')")
+    ids = []
+    for _ in range(4):
+        job = _call(f"{base}/api/jobs", "POST", {"program": _builtin(base), "kind": "full"})[1]
+        ids.append(_wait(base, job["id"])["id"])
+    assert [j["id"] for j in _call(f"{base}/api/jobs")[1]] == ids[-2:]
+    assert _call(f"{base}/api/jobs/{ids[0]}")[0] == 404
+
+
+@pytest.mark.parametrize("change, needle", [
+    ({"kind": "pad", "index": 4}, "index: 0–3"),
+    ({"kind": "air", "index": 2}, "index: 0–1"),
+    ({"kind": "pad", "index": -1}, "index"),
+    ({"kind": "pad", "index": "x"}, "index"),
+    ({"kind": "arp", "index": 0}, "no arp"),
+    ({"kind": "lasers"}, "kind"),
+    ({"kind": "full", "minutes": "long"}, "minutes"),
+])
+def test_job_requests_are_checked(studio, change, needle):
+    base, _ = studio
+    prog = {**_builtin(base), "arp": None}
+    status, body = _call(f"{base}/api/jobs", "POST", {"program": prog, **change})
+    assert status == 422 and any(needle in e for e in body["errors"]), body
+
+
+def test_job_body_must_be_an_object(studio):
+    base, _ = studio
+    status, body = _call(f"{base}/api/jobs", "POST", [1, 2])
+    assert status == 422 and "JSON object" in body["errors"][0]
+
+
+def test_job_request_clamps_minutes_and_notes():
+    prog = programs.from_theme(themes.BY_SLUG["deep_ocean"])
+    assert server.job_request({"program": prog, "minutes": 999})[3] == 30.0
+    assert server.job_request({"program": prog, "minutes": 0})[3] == 0.5
+    assert server.job_request({"program": prog, "notes": "x" * 900})[4] == "x" * 500
+
+
+@pytest.mark.parametrize("notes", ["-checked on headphones", "--index", "-x"])
+def test_render_job_takes_notes_that_look_like_options(notes):
+    cmd = server.render_command("p.json", server.RENDERS / "x", "approve", 0, 3.0, notes)
+    args = render_job.parse_args(cmd[3:])
+    assert args.notes == notes and args.kind == "approve" and args.index == 0
+
+
+# ── render_job against fakes of the compose API it calls ───────────────────────
+
+@pytest.fixture()
+def fake_compose(monkeypatch, tmp_path):
+    """Stand-ins for compose.render / build / preview / library with the
+    signatures render_job uses (the real ones need Surge)."""
+    import types
+
+    import compose
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("soundfile")
+    calls = []
+
+    def mod(name, **attrs):
+        m = types.SimpleNamespace(**attrs)
+        monkeypatch.setitem(sys.modules, f"compose.{name}", m)
+        monkeypatch.setattr(compose, name, m, raising=False)
+        return m
+
+    def loop(theme, i):
+        calls.append(("loop", theme.slug, i))
+        return np.full((2, 480), 0.5)
+    mod("render", N_PADS=4, N_AIRS=2, N_ARPS=4, SR=48000, render_pad=loop, render_air=loop, render_arp=loop)
+    packs = tmp_path / "packs"
+
+    def build(theme, kbps):
+        calls.append(("build", theme.slug, theme.version, kbps))
+        return packs / theme.version, {"verdict": "warn", "assets": {"pad1": {"checks": {
+            "lufs": {"status": "warn", "value": -20}, "peak": {"status": "pass", "value": -2}}}}}
+    mod("build", build=build, PAD_KBPS=96)
+    mod("preview", preview=lambda slug, minutes, out: calls.append(("preview", slug, minutes, out)))
+    mod("library", pack_dir=lambda slug: packs / "9.0.0", PROGRAMS=tmp_path / "app_programs")
+    prog = programs.from_theme(themes.BY_SLUG["deep_ocean"])
+    (tmp_path / "p.json").write_text(json.dumps(prog))
+    return tmp_path, calls
+
+
+def test_render_job_loop(fake_compose, capsys):
+    tmp, calls = fake_compose
+    assert render_job.main([str(tmp / "p.json"), str(tmp / "out"), "air", "--index", "1"]) == 0
+    assert calls == [("loop", "deep_ocean", 1)]
+    assert (tmp / "out" / "audition" / "air2.wav").is_file()
+    assert "@stage render air2" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("kind, index, needle", [("pad", 4, "there are 4"), ("air", -1, "there are 2"),
+                                                 ("arp", 0, "no arp")])
+def test_render_job_refuses_bad_loops(fake_compose, capsys, kind, index, needle):
+    tmp, calls = fake_compose
+    prog = json.loads((tmp / "p.json").read_text())
+    (tmp / "p.json").write_text(json.dumps({**prog, "arp": None}))
+    assert render_job.main([str(tmp / "p.json"), str(tmp / "out"), kind, "--index", str(index)]) == 1
+    assert needle in capsys.readouterr().out and calls == []
+
+
+def test_render_job_full(fake_compose, capsys):
+    tmp, calls = fake_compose
+    assert render_job.main([str(tmp / "p.json"), str(tmp / "out"), "full", "--minutes", "2"]) == 0
+    assert calls == [("build", "deep_ocean", "1.0.0", 96), ("preview", "deep_ocean", 2.0, tmp / "out")]
+    qa = json.loads((tmp / "out" / "qa.json").read_text())
+    assert qa["verdict"] == "warn" and qa["issues"] == ["pad1: lufs -20 (warn)"]
+    assert json.loads((tmp / "out" / "program.json").read_text())["slug"] == "deep_ocean"
+    out = capsys.readouterr().out
+    assert "preview plays 9.0.0, not the 1.0.0 just built" in out and "@done" in out
+
+
+@pytest.mark.parametrize("gate_fails", [False, True])
+def test_render_job_approve(fake_compose, monkeypatch, capsys, gate_fails):
+    import types
+    tmp, calls = fake_compose
+
+    class GateError(Exception):
+        pass
+
+    def approve(pid, version, by, notes):
+        calls.append(("approve", pid, version, by, notes))
+        if gate_fails:
+            raise GateError("QA failed: pad1: lufs")
+        return {"approvedBy": "me"}
+    monkeypatch.setitem(sys.modules, "release", types.SimpleNamespace(approve=approve, GateError=GateError))
+    code = render_job.main([str(tmp / "p.json"), str(tmp / "out"), "approve", "--notes=-ok on headphones"])
+    assert calls == [("approve", "deepwave.deep_ocean", "1.0.0", None, "-ok on headphones")]
+    committed = tmp / "app_programs" / "deep_ocean.json"
+    if gate_fails:
+        assert code == 1 and "QA failed" in capsys.readouterr().out and not committed.exists()
+    else:
+        assert code == 0 and json.loads(committed.read_text())["slug"] == "deep_ocean"

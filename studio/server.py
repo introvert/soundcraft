@@ -11,10 +11,10 @@ compose (Surge XT → master → pack → audition mix + stems), listen, and sav
 program to programs/<slug>.json. See studio/README.md and programs/README.md.
 
 Environment:
-    SOUNDFOCUS_GENERATION  soundfocus-app/generation checkout (compose branch)
+    SOUNDFOCUS_GENERATION  soundfocus-app/generation checkout (main)
                            default ~/code/mobile/soundfocus-app/generation
-    SURGE_DATA             Surge XT data dir, for the patch list
-                           default /Library/Application Support/Surge XT
+    SURGE_DATA / SURGE_VST3  Surge XT data dir / plug-in, if not where
+                           compose/surge.py looks on this platform
     STUDIO_PORT            default 8765
 Binds to 127.0.0.1 only.
 """
@@ -26,12 +26,16 @@ import math
 import mimetypes
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import traceback
 import uuid
+from collections import deque
+from dataclasses import dataclass, field
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -54,10 +58,28 @@ except Exception:                                      # noqa: BLE001 — audio 
     SURGE_DATA = Path(os.environ.get("SURGE_DATA", "/Library/Application Support/Surge XT")).expanduser()
     SURGE_VST3 = Path(os.environ.get("SURGE_VST3", "/Library/Audio/Plug-Ins/VST3/Surge XT.vst3"))
 
-_SLUG_PATH = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
+SLUG = programs.SLUG.pattern.strip("^$")              # the program format's slug, for URL routes
+KINDS = ("full", "pad", "air", "arp", "approve")
+LOOPS = {"pad": 4, "air": 2, "arp": 4}                 # variants per layer (compose.render.N_PADS/N_AIRS/N_ARPS;
+                                                       # render_job checks against the real ones)
+MAX_BODY = 2_000_000                                   # bytes: a program is a few kB
+KEEP_JOBS = 20                                         # finished jobs remembered (with their logs)
+LOG_LINES = 400                                        # log lines kept per job
+LOG_LINE_CHARS = 2000
+KILL_GRACE_SEC = 5                                     # SIGTERM → SIGKILL on cancel
+
+
+def _read_json(path: Path):
+    """A JSON file's content; None when it is missing, unreadable or not JSON."""
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
 
 
 # ── environment probes ─────────────────────────────────────────────────────────
+# Recomputed on every call (cheap; picks up a new checkout or Surge install
+# without restarting).
 
 def _builtin_themes() -> dict[str, dict]:
     """Built-in themes, as shipped: a program committed in the app repo
@@ -110,22 +132,31 @@ def environment() -> dict:
 
 # ── programs on disk ───────────────────────────────────────────────────────────
 
+def _rendered(slug: str) -> bool:
+    return (RENDERS / slug / "mix.wav").exists()
+
+
 def list_programs() -> dict:
     saved = []
     for p in sorted(PROGRAMS.glob("*.json")):
-        try:
-            d = json.loads(p.read_text())
+        d = _read_json(p)
+        if isinstance(d, dict):                          # skip a broken file rather than the library
             saved.append({"slug": d.get("slug", p.stem), "name": d.get("name", p.stem),
-                          "category": d.get("category"), "color": d.get("color"),
-                          "rendered": (RENDERS / p.stem / "mix.wav").exists()})
-        except json.JSONDecodeError:
-            continue
+                          "category": d.get("category"), "color": d.get("color"), "rendered": _rendered(p.stem)})
     builtin = [{"slug": s, "name": d["name"], "category": d["category"], "color": d["color"],
-                "rendered": (RENDERS / s / "mix.wav").exists()} for s, d in _builtin_themes().items()]
+                "rendered": _rendered(s)} for s, d in _builtin_themes().items()]
     return {"saved": saved, "builtin": builtin}
 
 
-def save_program(slug: str, prog: dict) -> list[str]:
+def load_program(slug: str, source: str = "saved") -> dict | None:
+    if source == "builtin":
+        return _builtin_themes().get(slug)
+    prog = _read_json(PROGRAMS / f"{slug}.json")
+    return prog if isinstance(prog, dict) else None
+
+
+def save_program(slug: str, prog) -> list[str]:
+    """Validate and write programs/<slug>.json atomically; → the errors (none = saved)."""
     errors = programs.validate(prog, set(_textures()))
     if not errors and prog["slug"] != slug:
         errors = [f"slug in body ({prog['slug']}) doesn't match the URL ({slug})"]
@@ -138,76 +169,179 @@ def save_program(slug: str, prog: dict) -> list[str]:
     return []
 
 
+def delete_program(slug: str) -> bool:
+    f = PROGRAMS / f"{slug}.json"
+    if not f.is_file():
+        return False
+    f.unlink()
+    return True
+
+
 # ── render jobs ────────────────────────────────────────────────────────────────
 
+def render_command(program_file: str, out: Path, kind: str, index: int, minutes: float, notes: str) -> list[str]:
+    """The render_job.py subprocess for one job (tests swap in a fake)."""
+    return [sys.executable, "-u", str(HERE / "render_job.py"), program_file, str(out), kind,
+            "--index", str(index), "--minutes", str(minutes), f"--notes={notes}"]   # `=`: notes may start with "-"
+
+
+class Busy(RuntimeError):
+    pass
+
+
+@dataclass
+class Job:
+    slug: str
+    kind: str
+    index: int
+    minutes: float
+    proc: subprocess.Popen
+    tmp: Path
+    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    status: str = "running"                              # running | done | failed (a cancel is "failed")
+    stage: str = "starting"
+    log: deque = field(default_factory=lambda: deque(maxlen=LOG_LINES))
+    started: float = field(default_factory=time.time)
+    ended: float | None = None
+    cancelled: bool = False
+
+    def public(self) -> dict:
+        return {"id": self.id, "slug": self.slug, "kind": self.kind, "index": self.index,
+                "minutes": self.minutes, "status": self.status, "stage": self.stage, "log": list(self.log),
+                "started": self.started, "ended": self.ended,
+                "elapsed": round((self.ended or time.time()) - self.started, 1)}
+
+
+def _signal_group(proc: subprocess.Popen, kill: bool = False) -> None:
+    """Stop a job and everything it started (ffmpeg, …): it runs in its own process group."""
+    try:
+        if os.name == "posix":
+            os.killpg(proc.pid, signal.SIGKILL if kill else signal.SIGTERM)
+        elif proc.poll() is None:
+            proc.kill() if kill else proc.terminate()
+    except OSError:                                      # already gone
+        pass
+
+
 class Jobs:
-    """One render at a time (Surge renders are CPU-bound); each a subprocess."""
+    """One render at a time (Surge renders are CPU-bound); each a subprocess.
+    Every read and write of a job goes through `lock` (handlers and the pump
+    threads run concurrently)."""
 
     def __init__(self) -> None:
         self.lock = threading.Lock()
-        self.jobs: dict[str, dict] = {}
+        self._jobs: dict[str, Job] = {}                  # insertion order = start order
+
+    def _running(self) -> Job | None:
+        return next((j for j in self._jobs.values() if j.status == "running"), None)
 
     def running(self) -> dict | None:
-        return next((j for j in self.jobs.values() if j["status"] == "running"), None)
+        with self.lock:
+            job = self._running()
+            return job.public() if job else None
+
+    def get(self, job_id: str) -> dict | None:
+        with self.lock:
+            job = self._jobs.get(job_id)
+            return job.public() if job else None
+
+    def list(self) -> list[dict]:
+        with self.lock:
+            return [j.public() for j in self._jobs.values()][-KEEP_JOBS:]
 
     def start(self, prog: dict, kind: str, index: int, minutes: float, notes: str = "") -> dict:
         with self.lock:
-            if (busy := self.running()) is not None:
-                raise RuntimeError(f"a render is already running ({busy['kind']} {busy['slug']})")
-            fd, path = tempfile.mkstemp(prefix="studio-", suffix=".json")
-            with os.fdopen(fd, "w") as f:
-                json.dump(prog, f)
-            out = RENDERS / prog["slug"]
-            cmd = [sys.executable, "-u", str(HERE / "render_job.py"), path, str(out), kind,
-                   "--index", str(index), "--minutes", str(minutes), "--notes", notes]
-            proc = subprocess.Popen(cmd, cwd=GEN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True, bufsize=1, env={**os.environ, "SOUNDFOCUS_GENERATION": str(GEN)})
-            job = {"id": uuid.uuid4().hex[:12], "slug": prog["slug"], "kind": kind, "index": index,
-                   "minutes": minutes, "status": "running", "stage": "starting", "log": [],
-                   "started": time.time(), "ended": None, "proc": proc, "tmp": path}
-            self.jobs[job["id"]] = job
+            if (busy := self._running()) is not None:
+                raise Busy(f"a render is already running ({busy.kind} {busy.slug})")
+            fd, tmp = tempfile.mkstemp(prefix="studio-", suffix=".json")
+            try:
+                with os.fdopen(fd, "w") as f:
+                    json.dump(prog, f)
+                proc = subprocess.Popen(
+                    render_command(tmp, RENDERS / prog["slug"], kind, index, minutes, notes),
+                    cwd=GEN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                    text=True, encoding="utf-8", errors="replace", bufsize=1,
+                    env={**os.environ, "SOUNDFOCUS_GENERATION": str(GEN)},
+                    start_new_session=os.name == "posix")
+            except BaseException:
+                Path(tmp).unlink(missing_ok=True)
+                raise
+            job = Job(slug=prog["slug"], kind=kind, index=index, minutes=minutes, proc=proc, tmp=Path(tmp))
+            self._jobs[job.id] = job
+            finished = [j for j in self._jobs.values() if j.status != "running"]
+            for old in finished[:-KEEP_JOBS]:
+                del self._jobs[old.id]
+            snapshot = job.public()
         threading.Thread(target=self._pump, args=(job,), daemon=True).start()
-        return job
+        return snapshot
 
-    def _pump(self, job: dict) -> None:
-        for line in job["proc"].stdout:
-            line = line.rstrip("\n")
-            if line.startswith("@stage "):
-                job["stage"] = line[7:]
-            job["log"].append(line)
-            del job["log"][:-400]
-        code = job["proc"].wait()
-        job["status"] = "done" if code == 0 else "failed"
-        job["stage"] = "done" if code == 0 else f"failed (exit {code})"
-        job["ended"] = time.time()
-        Path(job["tmp"]).unlink(missing_ok=True)
+    def _pump(self, job: Job) -> None:
+        try:
+            for line in job.proc.stdout:
+                line = line.rstrip("\n")[:LOG_LINE_CHARS]
+                with self.lock:
+                    if line.startswith("@stage "):
+                        job.stage = line[7:]
+                    job.log.append(line)
+        finally:                                         # whatever happens, the job ends (or no render could start again)
+            code = job.proc.wait()
+            with self.lock:
+                job.ended = time.time()
+                job.status = "done" if code == 0 and not job.cancelled else "failed"
+                job.stage = ("cancelled" if job.cancelled else "done" if code == 0 else f"failed (exit {code})")
+            job.tmp.unlink(missing_ok=True)
 
     def cancel(self, job_id: str) -> bool:
-        job = self.jobs.get(job_id)
-        if not job or job["status"] != "running":
-            return False
-        job["proc"].terminate()
+        with self.lock:
+            job = self._jobs.get(job_id)
+            if not job or job.status != "running":
+                return False
+            job.cancelled = True
+        _signal_group(job.proc)
+        timer = threading.Timer(KILL_GRACE_SEC, _signal_group, args=(job.proc,), kwargs={"kill": True})
+        timer.daemon = True
+        timer.start()
         return True
 
-    @staticmethod
-    def public(job: dict) -> dict:
-        return {k: v for k, v in job.items() if k not in ("proc", "tmp")} | {
-            "elapsed": round((job["ended"] or time.time()) - job["started"], 1)}
+    def shutdown(self, wait: float = KILL_GRACE_SEC) -> None:
+        """Stop a running render (server exit): don't leave Surge rendering headless."""
+        with self.lock:
+            job = self._running()
+            if job:
+                job.cancelled = True
+        if job:
+            _signal_group(job.proc)
+            try:
+                job.proc.wait(wait)
+            except subprocess.TimeoutExpired:
+                _signal_group(job.proc, kill=True)
 
 
 JOBS = Jobs()
 
 
+# ── renders and release state ──────────────────────────────────────────────────
+
 def renders_for(slug: str) -> dict:
     """What has been rendered for a slug: mixes, stems, auditions, preview + QA info."""
     d = RENDERS / slug
-    url = lambda p: f"/renders/{slug}/{p.relative_to(d).as_posix()}?v={int(p.stat().st_mtime)}"  # noqa: E731
-    files = lambda sub: [{"name": p.stem, "url": url(p)} for p in sorted((d / sub).glob("*.wav"))]  # noqa: E731
-    read = lambda n: json.loads((d / n).read_text()) if (d / n).is_file() else None  # noqa: E731
+
+    def wavs(paths) -> list[dict]:
+        out = []
+        for p in sorted(paths):
+            try:
+                v = int(p.stat().st_mtime)                # cache-buster: a re-render is a new URL
+            except OSError:                              # removed meanwhile
+                continue
+            out.append({"name": p.stem, "url": f"/renders/{slug}/{p.relative_to(d).as_posix()}?v={v}"})
+        return out
+
     return {
-        "mixes": [{"name": p.stem, "url": url(p)} for p in sorted(d.glob("mix*.wav"))],
-        "stems": files("stems"), "layers": files("layers"), "auditions": files("audition"),
-        "preview": read("preview.json"), "qa": read("qa.json"), "program": read("program.json"),
+        "mixes": wavs(d.glob("mix*.wav")),
+        "stems": wavs((d / "stems").glob("*.wav")), "layers": wavs((d / "layers").glob("*.wav")),
+        "auditions": wavs((d / "audition").glob("*.wav")),
+        "preview": _read_json(d / "preview.json"), "qa": _read_json(d / "qa.json"),
+        "program": _read_json(d / "program.json"),
         "approval": approval_for(slug),
     }
 
@@ -239,187 +373,296 @@ def _finite(x):
     return x
 
 
+def job_request(body) -> tuple[dict, str, int, float, str] | list[str]:
+    """POST /api/jobs body → (program, kind, index, minutes, notes), or the errors."""
+    if not isinstance(body, dict):
+        return ["body must be a JSON object: {program, kind, index, minutes, notes}"]
+    prog, kind = body.get("program"), body.get("kind", "full")
+    errors = programs.validate(prog, set(_textures()))
+    if kind not in KINDS:
+        errors.append("kind: " + " | ".join(KINDS))
+    try:
+        index = int(body.get("index") or 0)
+    except (TypeError, ValueError):
+        index = -1
+    if kind in LOOPS:
+        if not 0 <= index < LOOPS[kind]:
+            errors.append(f"index: 0–{LOOPS[kind] - 1} for {kind}")
+        if kind == "arp" and isinstance(prog, dict) and not prog.get("arp"):
+            errors.append("this program has no arp")
+    else:
+        index = max(index, 0)
+    minutes = body.get("minutes")
+    try:
+        minutes = 3.0 if minutes is None else float(minutes)
+        if not math.isfinite(minutes):
+            raise ValueError
+    except (TypeError, ValueError):
+        errors.append("minutes: a number")
+        minutes = 3.0
+    if errors:
+        return errors
+    return prog, kind, index, max(0.5, min(30.0, minutes)), str(body.get("notes") or "")[:500]
+
+
 # ── HTTP ───────────────────────────────────────────────────────────────────────
 
 _LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+          ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+          ".svg": "image/svg+xml", ".wav": "audio/wav", ".ogg": "audio/ogg"}
+_RANGE = re.compile(r"bytes=(\d*)-(\d*)")
+
+
+def host_name(host: str) -> str:
+    """A Host header's name: '127.0.0.1:8765' → '127.0.0.1', '[::1]:8765' and '[::1]' → '::1'."""
+    host = host.strip().lower()
+    if host.startswith("["):
+        return host[1:host.index("]")] if "]" in host else ""
+    return host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+
+
+class RangeNotSatisfiable(Exception):
+    pass
+
+
+def byte_range(header: str | None, size: int) -> tuple[int, int] | None:
+    """The (first, last) byte a Range header asks for, or None to send the whole
+    file: no header, or one to ignore (malformed, several ranges, last < first;
+    RFC 9110 §14.2). Raises RangeNotSatisfiable past the end."""
+    m = _RANGE.fullmatch((header or "").strip())
+    if not m or not (m[1] or m[2]):
+        return None
+    if m[1]:
+        first = int(m[1])
+        if m[2] and int(m[2]) < first:
+            return None
+        last = min(int(m[2]), size - 1) if m[2] else size - 1
+    else:                                                # bytes=-N: the last N bytes
+        first, last = max(0, size - int(m[2])), size - 1
+    if first >= size or first > last:
+        raise RangeNotSatisfiable
+    return first, last
+
+
+class ApiError(Exception):
+    def __init__(self, status: HTTPStatus, body: dict):
+        super().__init__(body)
+        self.status, self.body = status, body
+
+
+def _not_found(what: str = "not found") -> ApiError:
+    return ApiError(HTTPStatus.NOT_FOUND, {"error": what})
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "SoundCraftStudio/1"
+    head = False                                         # HEAD: headers only
 
-    def log_message(self, fmt, *args):                    # quiet: only errors
-        if args and str(args[1]).startswith(("4", "5")):
-            super().log_message(fmt, *args)
+    # (method, path pattern, handler); paths are normalised (no empty segments)
+    ROUTES = [
+        ("GET", r"/api/env", "get_env"),
+        ("GET", r"/api/programs", "get_programs"),
+        ("GET", rf"/api/programs/({SLUG})", "get_program"),
+        ("PUT", rf"/api/programs/({SLUG})", "put_program"),
+        ("DELETE", rf"/api/programs/({SLUG})", "delete_program"),
+        ("POST", r"/api/validate", "post_validate"),
+        ("GET", r"/api/jobs", "get_jobs"),
+        ("POST", r"/api/jobs", "post_job"),
+        ("GET", r"/api/jobs/([^/]+)", "get_job"),
+        ("DELETE", r"/api/jobs/([^/]+)", "delete_job"),
+        ("GET", rf"/api/renders/({SLUG})", "get_renders"),
+        ("GET", rf"/renders/({SLUG})/(.+)", "get_render_file"),
+        ("GET", r"/api/.*", None),                      # unknown API paths are 404, not static files
+        ("GET", r"/(.*)", "get_static"),
+    ]
+    ROUTES = [(m, re.compile(p), name) for m, p, name in ROUTES]
 
-    def _foreign(self):
-        """Refuse requests not from this machine's own pages: a Host other than
+    # ── plumbing ──
+    def log_request(self, code="-", size="-"):           # quiet: only errors
+        if isinstance(code, int) and code >= 400:         # (HTTPStatus is an int)
+            super().log_request(code, size)
+
+    def do_GET(self):
+        self.head = False
+        self._dispatch("GET")
+
+    def do_HEAD(self):
+        self.head = True
+        self._dispatch("GET")
+
+    def do_PUT(self):
+        self._dispatch("PUT")
+
+    def do_POST(self):
+        self._dispatch("POST")
+
+    def do_DELETE(self):
+        self._dispatch("DELETE")
+
+    def _dispatch(self, method: str) -> None:
+        try:
+            if self._foreign():
+                raise ApiError(HTTPStatus.FORBIDDEN, {"error": "local requests only"})
+            u = urlparse(self.path)
+            self.query = parse_qs(u.query)
+            path = "/" + "/".join(p for p in u.path.split("/") if p)
+            for m, pattern, name in self.ROUTES:
+                if m == method and (match := pattern.fullmatch(path)):
+                    if name is None:
+                        break
+                    return getattr(self, name)(*match.groups())
+            raise _not_found()
+        except ApiError as e:
+            self._json(e.body, e.status)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:                                # noqa: BLE001 — answer, don't drop the connection
+            traceback.print_exc()
+            try:
+                self._json({"error": "internal error (see the Studio server's terminal)"},
+                           HTTPStatus.INTERNAL_SERVER_ERROR)
+            except OSError:
+                pass
+
+    def _foreign(self) -> bool:
+        """A request not from this machine's own pages: a Host other than
         localhost (DNS rebinding) or a cross-site Origin (another tab posting to
-        127.0.0.1). Sends the 403 and returns True when refused."""
-        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        127.0.0.1)."""
         origin = self.headers.get("Origin")
-        ok_host = host in _LOCAL_HOSTS
+        ok_host = host_name(self.headers.get("Host") or "") in _LOCAL_HOSTS
         ok_origin = origin is None or (urlparse(origin).hostname or "").lower() in _LOCAL_HOSTS
-        if ok_host and ok_origin:
-            return False
-        self._json({"error": "local requests only"}, HTTPStatus.FORBIDDEN)
-        return True
+        return not (ok_host and ok_origin)
 
-    def _json(self, body, status=HTTPStatus.OK):
+    def _json(self, body, status=HTTPStatus.OK) -> None:
         data = json.dumps(_finite(body), ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(data)
+        if not self.head:
+            self.wfile.write(data)
 
     def _body(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        if n > 2_000_000:
-            raise ValueError("body too large")
-        return json.loads(self.rfile.read(n) or b"null")
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if n < 0:
+            raise ApiError(HTTPStatus.BAD_REQUEST, {"errors": ["bad Content-Length"]})
+        if n > MAX_BODY:
+            self.close_connection = True                 # the unread body must not be parsed as a request
+            raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"errors": [f"body too large (max {MAX_BODY} bytes)"]})
+        try:
+            return json.loads(self.rfile.read(n) or b"null")
+        except ValueError as e:
+            raise ApiError(HTTPStatus.BAD_REQUEST, {"errors": [f"invalid JSON: {e}"]}) from None
 
-    def _file(self, path: Path):
+    def _file(self, path: Path | None) -> None:
+        """A static file or render, with single-range support (browsers seek audio with Range)."""
+        if path is None:
+            raise ApiError(HTTPStatus.BAD_REQUEST, {"error": "bad path"})
         if not path.is_file():
-            return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+            raise _not_found()
         size = path.stat().st_size
-        ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-        if path.suffix == ".wav":
-            ctype = "audio/wav"
-        start, end = 0, size - 1
-        rng = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
-        if rng and (rng.group(1) or rng.group(2)):
-            if rng.group(1):
-                start = int(rng.group(1))
-                end = min(int(rng.group(2)), size - 1) if rng.group(2) else size - 1
-            else:
-                start = max(0, size - int(rng.group(2)))
-            if start > end:
-                self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
-                self.send_header("Content-Range", f"bytes */{size}")
-                self.end_headers()
-                return
-            self.send_response(HTTPStatus.PARTIAL_CONTENT)
-            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-        else:
-            self.send_response(HTTPStatus.OK)
+        ctype = _TYPES.get(path.suffix.lower()) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        try:
+            rng = byte_range(self.headers.get("Range"), size)
+        except RangeNotSatisfiable:
+            self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+            self.send_header("Content-Range", f"bytes */{size}")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        first, last = rng or (0, size - 1)
+        self.send_response(HTTPStatus.PARTIAL_CONTENT if rng else HTTPStatus.OK)
+        if rng:
+            self.send_header("Content-Range", f"bytes {first}-{last}/{size}")
         self.send_header("Content-Type", ctype)
         self.send_header("Accept-Ranges", "bytes")
-        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Content-Length", str(last - first + 1))
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
+        if self.head:
+            return
         with path.open("rb") as f:
-            f.seek(start)
-            left = end - start + 1
-            while left > 0:
-                chunk = f.read(min(1 << 16, left))
-                if not chunk:
-                    break
-                try:
-                    self.wfile.write(chunk)
-                except (BrokenPipeError, ConnectionResetError):
-                    return
+            f.seek(first)
+            left = last - first + 1
+            while left > 0 and (chunk := f.read(min(1 << 16, left))):
+                self.wfile.write(chunk)
                 left -= len(chunk)
 
-    def _safe_under(self, base: Path, rel: str) -> Path | None:
-        p = (base / unquote(rel)).resolve()
+    @staticmethod
+    def _safe_under(base: Path, rel: str) -> Path | None:
+        """base/rel (URL-decoded) if it stays inside base once symlinks and .. are resolved."""
+        try:
+            p = (base / unquote(rel)).resolve()
+        except (ValueError, OSError):                    # NUL byte, symlink loop
+            return None
         return p if p.is_relative_to(base.resolve()) else None
 
-    # routes
-    def do_GET(self):
-        if self._foreign():
-            return
-        u = urlparse(self.path)
-        parts = [p for p in u.path.split("/") if p]
-        q = parse_qs(u.query)
-        if not parts:
-            return self._file(WEB / "index.html")
-        if parts[0] == "api":
-            route = parts[1:]
-            if route == ["env"]:
-                return self._json(environment())
-            if route == ["programs"]:
-                return self._json(list_programs())
-            if len(route) == 2 and route[0] == "programs" and _SLUG_PATH.match(route[1]):
-                slug = route[1]
-                if q.get("source", ["saved"])[0] == "builtin":
-                    prog = _builtin_themes().get(slug)
-                else:
-                    f = PROGRAMS / f"{slug}.json"
-                    prog = json.loads(f.read_text()) if f.is_file() else None
-                return self._json(prog) if prog else self._json({"error": "no such program"}, HTTPStatus.NOT_FOUND)
-            if len(route) == 2 and route[0] == "renders" and _SLUG_PATH.match(route[1]):
-                return self._json(renders_for(route[1]))
-            if route == ["jobs"]:
-                return self._json([Jobs.public(j) for j in JOBS.jobs.values()][-20:])
-            if len(route) == 2 and route[0] == "jobs" and route[1] in JOBS.jobs:
-                return self._json(Jobs.public(JOBS.jobs[route[1]]))
-            return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
-        if parts[0] == "renders" and len(parts) >= 3 and _SLUG_PATH.match(parts[1]):
-            p = self._safe_under(RENDERS / parts[1], "/".join(parts[2:]))
-            return self._file(p) if p else self._json({"error": "bad path"}, HTTPStatus.BAD_REQUEST)
-        p = self._safe_under(WEB, u.path.lstrip("/"))
-        return self._file(p) if p else self._json({"error": "bad path"}, HTTPStatus.BAD_REQUEST)
+    # ── routes ──
+    def get_env(self):
+        self._json(environment())
 
-    def do_PUT(self):
-        if self._foreign():
-            return
-        parts = [p for p in urlparse(self.path).path.split("/") if p]
-        if len(parts) == 3 and parts[:2] == ["api", "programs"] and _SLUG_PATH.match(parts[2]):
-            try:
-                body = self._body()
-            except ValueError as e:
-                return self._json({"errors": [f"invalid JSON: {e}"]}, HTTPStatus.BAD_REQUEST)
-            errors = save_program(parts[2], body)
-            if errors:
-                return self._json({"errors": errors}, HTTPStatus.UNPROCESSABLE_ENTITY)
-            return self._json({"saved": f"programs/{parts[2]}.json"})
-        return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+    def get_programs(self):
+        self._json(list_programs())
 
-    def do_DELETE(self):
-        if self._foreign():
-            return
-        parts = [p for p in urlparse(self.path).path.split("/") if p]
-        if len(parts) == 3 and parts[:2] == ["api", "programs"] and _SLUG_PATH.match(parts[2]):
-            f = PROGRAMS / f"{parts[2]}.json"
-            if not f.is_file():
-                return self._json({"error": "no such program"}, HTTPStatus.NOT_FOUND)
-            f.unlink()
-            return self._json({"deleted": f"programs/{parts[2]}.json"})
-        if len(parts) == 3 and parts[:2] == ["api", "jobs"]:
-            return self._json({"cancelled": JOBS.cancel(parts[2])})
-        return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+    def get_program(self, slug):
+        prog = load_program(slug, self.query.get("source", ["saved"])[0])
+        if prog is None:
+            raise _not_found("no such program")
+        self._json(prog)
 
-    def do_POST(self):
-        if self._foreign():
-            return
-        route = [p for p in urlparse(self.path).path.split("/") if p]
+    def put_program(self, slug):
+        if errors := save_program(slug, self._body()):
+            raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, {"errors": errors})
+        self._json({"saved": f"programs/{slug}.json"})
+
+    def delete_program(self, slug):
+        if not delete_program(slug):
+            raise _not_found("no such program")
+        self._json({"deleted": f"programs/{slug}.json"})
+
+    def post_validate(self):
+        self._json({"errors": programs.validate(self._body(), set(_textures()))})
+
+    def get_jobs(self):
+        self._json(JOBS.list())
+
+    def get_job(self, job_id):
+        if (job := JOBS.get(job_id)) is None:
+            raise _not_found("no such job")
+        self._json(job)
+
+    def delete_job(self, job_id):
+        self._json({"cancelled": JOBS.cancel(job_id)})
+
+    def post_job(self):
+        req = job_request(self._body())
+        if isinstance(req, list):
+            raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, {"errors": req})
+        prog, kind, index, minutes, notes = req
+        if kind == "approve" and _read_json(RENDERS / prog["slug"] / "program.json") != prog:
+            raise ApiError(HTTPStatus.CONFLICT, {"errors": [      # approve only what was heard
+                "Build + preview this exact program and listen to it before approving it."]})
         try:
-            body = self._body() or {}
-        except ValueError as e:
-            return self._json({"errors": [f"invalid JSON: {e}"]}, HTTPStatus.BAD_REQUEST)
-        if route == ["api", "validate"]:
-            return self._json({"errors": programs.validate(body, set(_textures()))})
-        if route == ["api", "jobs"]:
-            prog, kind = body.get("program"), body.get("kind", "full")
-            errors = programs.validate(prog, set(_textures()))
-            if kind not in ("full", "pad", "air", "arp", "approve"):
-                errors.append("kind: full | pad | air | arp | approve")
-            if errors:
-                return self._json({"errors": errors}, HTTPStatus.UNPROCESSABLE_ENTITY)
-            if kind == "approve":                      # approve only what was heard
-                heard = renders_for(prog["slug"]).get("program")
-                if heard != prog:
-                    return self._json({"errors": ["Build + preview this exact program and listen to it "
-                                                  "before approving it."]}, HTTPStatus.CONFLICT)
-            try:
-                job = JOBS.start(prog, kind, int(body.get("index", 0)),
-                                 max(0.5, min(30.0, float(body.get("minutes", 3)))),
-                                 str(body.get("notes", ""))[:500])
-            except RuntimeError as e:
-                return self._json({"errors": [str(e)]}, HTTPStatus.CONFLICT)
-            return self._json(Jobs.public(job), HTTPStatus.ACCEPTED)
-        return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+            job = JOBS.start(prog, kind, index, minutes, notes)
+        except Busy as e:
+            raise ApiError(HTTPStatus.CONFLICT, {"errors": [str(e)]}) from None
+        self._json(job, HTTPStatus.ACCEPTED)
+
+    def get_renders(self, slug):
+        self._json(renders_for(slug))
+
+    def get_render_file(self, slug, rel):
+        self._file(self._safe_under(RENDERS / slug, rel))
+
+    def get_static(self, rel):
+        self._file(self._safe_under(WEB, rel or "index.html"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -438,6 +681,9 @@ def main(argv: list[str] | None = None) -> int:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        JOBS.shutdown()
+        srv.server_close()
     return 0
 
 

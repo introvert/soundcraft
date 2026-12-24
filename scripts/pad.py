@@ -1,18 +1,5 @@
-import json, socket, sys
-def call(method, params, _id=[0]):
-    _id[0] += 1
-    s = socket.create_connection(("127.0.0.1", 47123), timeout=5)
-    s.sendall((json.dumps({"id": _id[0], "method": method, "params": params}) + "\n").encode())
-    buf = b""
-    while not buf.endswith(b"\n"):
-        chunk = s.recv(65536)
-        if not chunk: break
-        buf += chunk
-    s.close()
-    r = json.loads(buf)
-    if not r.get("ok"): sys.exit(f"{method} {params} -> {r}")
-    return r["result"]
-x = lambda cmd, p: call("engine.execute", {"command": cmd, "params": p})
+import json
+from sc import x
 
 T, CLIP = 1, 2
 BEAT = 960; BAR = 4 * BEAT; SEG = 4 * BAR

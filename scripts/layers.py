@@ -1,15 +1,4 @@
-import json, socket, sys
-def x(cmd, p):
-    s = socket.create_connection(("127.0.0.1", 47123), timeout=120)
-    s.sendall((json.dumps({"id": 1, "method": "engine.execute", "params": {"command": cmd, "params": p}}) + "\n").encode())
-    buf = b""
-    while not buf.endswith(b"\n"):
-        c = s.recv(65536)
-        if not c: break
-        buf += c
-    r = json.loads(buf)
-    if not r.get("ok"): sys.exit(f"FAILED {cmd} {p} -> {r}")
-    return r["result"]
+from sc import x
 sec = lambda s: {"seconds": s}
 BEAT = 960
 PAD = 1
