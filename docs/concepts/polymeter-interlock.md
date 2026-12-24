@@ -145,5 +145,5 @@ Two more details keep long beatless pieces alive:
 3. Choose 2–4 shared-tone chords and a window of 8*C*.
 4. Pick voices (saw stab, mallet, soft swell, bell) and set the space (delay on the cycle, room).
 5. Pick the macro shape (builds or breath) and the layer entry points.
-6. Add it as a preset in `VARIATIONS` in `scripts/hypno.py`, render, and describe it in
+6. Add it as a preset in `VARIATIONS` in `scripts/presets.py`, render, and describe it in
    `docs/soundscapes/` from [the template](../soundscapes/README.md).

@@ -10,7 +10,7 @@ be built from its ideas. Use references for techniques only; never ship their au
 | yt-dlp, ffmpeg | download audio | `brew install yt-dlp ffmpeg` |
 | Demucs | stem separation | a venv with `torch<2.9 torchaudio<2.9 demucs soundfile librosa` |
 | Basic Pitch | MIDI transcription (needs Python 3.10/3.11) | `uv venv -p 3.11 && uv pip install "basic-pitch[onnx]" matplotlib` |
-| `.venv` (repo) | rendering, measuring | `python3 -m venv .venv && .venv/bin/pip install pedalboard numpy soundfile numba scipy pyloudnorm` |
+| `.venv` (repo) | rendering, measuring | `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` |
 
 ## Steps
 

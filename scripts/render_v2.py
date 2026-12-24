@@ -4,8 +4,9 @@ from jucestate import wrap
 from pedalboard import load_plugin
 from mido import Message
 SR, LOOP, TAIL = 48000, 64, 16
-OUT = "/Users/afx/code/experiments/soundcraft/v2/audio/"
-P = "/Library/Application Support/Surge XT/patches_3rdparty/"
+from paths import REPO, SURGE_DATA, SURGE_VST3
+OUT = f"{REPO}/v2/audio/"
+P = SURGE_DATA + "patches_3rdparty/"
 # v2: wider voicings with added 9ths, same harmony (D sus, Bbmaj9, Fadd9, Cadd9)
 chords = [[50, 57, 62, 64, 69, 76], [46, 53, 60, 62, 69, 74], [53, 60, 65, 67, 69, 72], [48, 55, 62, 64, 67, 74]]
 
@@ -27,7 +28,7 @@ depth = [(p, i * 16, 16.5, 75) for i, ch in enumerate(chords) for p in (sorted(c
 layers = {"v2 Body (Utopia)": ("Cybersoda/Pads/Utopia ", body), "v2 Motion (Smooth Chorus)": ("Jacky Ligon/Pads/Smooth Chorus", motion),
           "v2 Air (Planetarium)": ("Jacky Ligon/Pads/Planetarium", air), "v2 Depth (Sorrowful)": ("Nick Moritz/Pads/Sorrowful", depth)}
 for name, (patch, notes) in layers.items():
-    surge = load_plugin("/Library/Audio/Plug-Ins/VST3/Surge XT.vst3")
+    surge = load_plugin(SURGE_VST3)
     fxp = open(P + patch + ".fxp", "rb").read()
     surge.raw_state = wrap(fxp[60:])
     surge([], duration=1.0, sample_rate=SR, num_channels=2)

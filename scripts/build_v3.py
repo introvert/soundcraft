@@ -1,7 +1,8 @@
 """Build v3 'Tibetan bowls' session from the v3 renders: reverb space, shimmer, wind, balance, export."""
 import os
 from sc import x
-V3 = "/Users/afx/code/experiments/soundcraft/v3/"
+from paths import REPO
+V3 = f"{REPO}/v3/"
 LOOP = 96
 sec = lambda v: {"seconds": v}
 
