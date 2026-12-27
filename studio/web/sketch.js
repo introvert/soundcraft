@@ -8,13 +8,25 @@
 // sweeping resonant low-pass and echo. Every sound source is a simple oscillator
 // or filtered noise: it is for hearing harmony, balance and pacing instantly,
 // not timbre. The real sound comes from the compose render.
-class Sketch {
-  constructor(getProgram, { onChord } = {}) {
+//
+// Edits are applied live without restarting: continuous parameters glide, and a
+// layer that has to be rebuilt (drone on a key change, texture, air bed, reverb
+// length) fades in while the old one fades out, so there are no clicks.
+import { Music } from "./music.js";
+import { engineCutoff } from "./model.js";
+
+const FADE = 0.4;   // s, layer swap crossfade
+
+export class Sketch {
+  // repeat = false plays the chord sequence once (used by the one-chord preview)
+  constructor(getProgram, { onChord, repeat = true } = {}) {
     this.get = getProgram;
     this.onChord = onChord || (() => {});
+    this.repeat = repeat;
     this.ctx = null;
     this.chordSec = 14;
     this.volume = 0.7;
+    this.uiTimers = new Set();
   }
 
   get playing() { return !!this.ctx; }
@@ -35,10 +47,10 @@ class Sketch {
     this.globalLP.connect(comp);
     this.mixIn = ctx.createGain(); this.mixIn.connect(this.globalLP);
 
-    // shared reverb send
-    this.verb = ctx.createConvolver();
+    // shared reverb send: verb (input) → convolver layer → verbWet → mix
+    this.verb = ctx.createGain();
     this.verbWet = ctx.createGain();
-    this.verb.connect(this.verbWet).connect(this.mixIn);
+    this.verbWet.connect(this.mixIn);
 
     const bus = (dest = this.mixIn) => { const g = ctx.createGain(); g.connect(dest); return g; };
     // pads → engine pad low-pass
@@ -64,6 +76,7 @@ class Sketch {
     this.nextAirAt = this.t0 + 1.5;
     this.events = {};
     this._applied = {};
+    this.layers = {};
     this.update(p, true);
     this.timer = setInterval(() => this._tick(), 100);
     this._tick();
@@ -71,8 +84,8 @@ class Sketch {
 
   stop() {
     if (!this.ctx) return;
-    clearInterval(this.timer);
-    (this.uiTimers || []).forEach(clearTimeout);
+    clearInterval(this.timer); clearTimeout(this.rtTimer);
+    this.uiTimers.forEach(clearTimeout); this.uiTimers.clear();
     const ctx = this.ctx; this.ctx = null;
     this.master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
     setTimeout(() => ctx.close(), 600);
@@ -89,10 +102,15 @@ class Sketch {
     const tc = (param, v) => param.setTargetAtTime(v, now, 0.08);
     tc(this.padLP.frequency, clamp(p.bands?.padLowPassHz ?? 8000, 100, 20000));
     tc(this.airHP.frequency, clamp(p.bands?.airHighPassHz ?? 1500, 20, 12000));
-    tc(this.globalLP.frequency, typeof engineCutoff === "function" ? engineCutoff(p).maintain : 8000);
+    tc(this.globalLP.frequency, clamp(engineCutoff(p).maintain, 100, 20000));
     tc(this.verbWet.gain, clamp((p.reverb?.wet ?? 0.35) * 1.6, 0, 1.2));
+    // a new impulse costs a few ms and a swap: wait until a slider drag settles
     const rt = clamp(p.reverb?.rt60Sec ?? 5, 0.2, 12);
-    if (force || a.rt !== rt) { this.verb.buffer = this._impulse(rt); a.rt = rt; }
+    if (force) { this._reverb(rt); a.rt = rt; }
+    else if (a.rt !== rt) {
+      a.rt = rt; clearTimeout(this.rtTimer);
+      this.rtTimer = setTimeout(() => this.ctx && this._reverb(rt), 150);
+    }
 
     const arp = p.arp;
     if (arp) {
@@ -113,7 +131,6 @@ class Sketch {
     if (force || a.tex !== tex) { this._texture(tex); a.tex = tex; }
     tc(this.texBus.gain, tex ? clamp(p.texture.gain ?? 0.2, 0, 2) * 0.9 : 0);
 
-    // continuous procedural air (wind, leaves)
     const airKind = p.air?.proc || (p.air?.surge ? "surge" : null);
     if (force || a.air !== airKind) { this._airBed(airKind); a.air = airKind; }
   }
@@ -123,7 +140,7 @@ class Sketch {
     const ctx = this.ctx; if (!ctx) return;
     const p = this.get(); if (!p) return;
     const ahead = ctx.currentTime + 0.6;
-    while (this.nextChordAt < ahead) {
+    while (this.nextChordAt < ahead && (this.repeat || this.chordIdx < 4)) {
       const L = this.chordSec;
       this._chord(p, this.chordIdx % 4, this.nextChordAt, L);
       this.nextChordAt += L; this.chordIdx++;
@@ -170,9 +187,8 @@ class Sketch {
       this._osc("sine", Music.hz(c.top[0]), 0, breath, 0.07, t + 1.5, t + half + 2, 2);
       this._osc("sine", Music.hz(c.top[1]), 0, breath, 0.07, t + half, end, 2);
     }
-    const ui = setTimeout(() => this.onChord(i), Math.max(0, (t - ctx.currentTime) * 1000));
-    (this.uiTimers ||= []).push(ui);
-    if (this.uiTimers.length > 20) this.uiTimers.shift();
+    const ui = setTimeout(() => { this.uiTimers.delete(ui); this.onChord(i); }, Math.max(0, (t - ctx.currentTime) * 1000));
+    this.uiTimers.add(ui);
   }
 
   _osc(type, f, cents, dest, gain, t0, t1, attack) {
@@ -228,6 +244,9 @@ class Sketch {
     }
   }
 
+  // one strike now (the event preview)
+  strike(kind, hz, gain) { if (this.ctx) this._strike(kind, hz, this.ctx.currentTime + 0.05, gain); }
+
   // struck resonators: inharmonic partials with per-partial decay, ±1 st humanise
   _strike(kind, hz, t, gain) {
     const spec = {
@@ -235,6 +254,7 @@ class Sketch {
       bell: { r: [1, 2.0, 2.76, 5.4], a: [1, 0.5, 0.4, 0.2], d: [4, 2.5, 1.4, 0.7], atk: 0.002 },
       gong: { r: [1, 1.48, 2.1, 2.92, 3.9], a: [1, 0.7, 0.5, 0.3, 0.2], d: [16, 10, 7, 5, 3], atk: 0.12 },
     }[kind];
+    if (!spec || !(hz > 0)) return;
     const f0 = hz * Math.pow(2, rand(-1, 1) / 12), pan = this.ctx.createStereoPanner();
     pan.pan.value = rand(-0.6, 0.6); pan.connect(this.eventBus);
     const lvl = gain * 0.25 * Math.pow(10, rand(-1.5, 1.5) / 20);
@@ -269,7 +289,8 @@ class Sketch {
     const octave = arp.octaves === false ? 0 : [0, 12, 0, -12][variant];
     const m = tones[Math.min(idx, tones.length - 1)] + octave;
     // resonant low-pass sweeping lo→hi over loop/sweeps, accents from cutoffSteps
-    const [lo, hi, res] = arp.filter || [800, 4000, 0.3];
+    const [lo0, hi0, res] = arp.filter || [800, 4000, 0.3];
+    const lo = clamp(lo0, 20, 20000), hi = clamp(hi0, lo, 20000);
     const loopSec = (arp.bars || 8) * 4 * beat, period = loopSec / (arp.sweeps || 1);
     const phase = 0.5 - 0.5 * Math.cos(2 * Math.PI * ((t - this.t0) % period) / period);
     const acc = Array.isArray(arp.cutoffSteps) ? arp.cutoffSteps[k % arp.cutoffSteps.length] : arp.cutoffSteps === "random" ? Math.random() : 1;
@@ -285,15 +306,46 @@ class Sketch {
   }
 
   // ── continuous layers ──────────────────────────────────────────────────────
+  // A layer is an output gain plus the sources feeding it. Replacing one fades the
+  // new layer in and the old one out, then stops and disconnects the old nodes.
+  _swapLayer(name, dest, build) {
+    const ctx = this.ctx, now = ctx.currentTime, old = this.layers[name];
+    if (old) {
+      old.out.gain.cancelScheduledValues(now);
+      old.out.gain.setValueAtTime(old.out.gain.value, now);
+      old.out.gain.linearRampToValueAtTime(0, now + FADE);
+      for (const n of old.nodes) { try { n.stop(now + FADE + 0.05); } catch { /* already stopped */ } }
+      setTimeout(() => { old.out.disconnect(); old.cleanup?.(); }, (FADE + 0.2) * 1000);
+    }
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(1, now + FADE);
+    out.connect(dest);
+    const layer = { out, nodes: [], cleanup: null };
+    const r = build(out, layer.nodes);       // false: nothing to play; a function: extra cleanup
+    if (r === false) { out.disconnect(); delete this.layers[name]; return; }
+    if (typeof r === "function") layer.cleanup = r;
+    this.layers[name] = layer;
+  }
+
+  _reverb(rt60) {
+    this._swapLayer("reverb", this.verbWet, (out) => {
+      const conv = this.ctx.createConvolver(); conv.buffer = this._impulse(rt60);
+      this.verb.connect(conv); conv.connect(out);
+      return () => this.verb.disconnect(conv);
+    });
+  }
+
+  // drone: tonic in octave 2, a few harmonics behind a low-pass, like synth_engine
   _drone(tonic) {
-    if (this.droneNodes) this.droneNodes.forEach((n) => { try { n.stop(); } catch { /* */ } });
-    const ctx = this.ctx, f0 = Music.hz(36 + tonic), lp = ctx.createBiquadFilter();
-    lp.type = "lowpass"; lp.frequency.value = 500; lp.connect(this.droneBus);
-    this.droneNodes = [1, 2, 3, 4].map((h, k) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = f0 * h; o.detune.value = k ? rand(-3, 3) : 0;
-      g.gain.value = [1, 0.45, 0.22, 0.1][k];
-      o.connect(g).connect(lp); o.start(); return o;
+    this._swapLayer("drone", this.droneBus, (out, nodes) => {
+      const ctx = this.ctx, f0 = Music.hz(36 + tonic), lp = ctx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 500; lp.connect(out);
+      [1, 2, 3, 4].forEach((harm, k) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f0 * harm; o.detune.value = k ? rand(-3, 3) : 0;
+        g.gain.value = [1, 0.45, 0.22, 0.1][k];
+        o.connect(g).connect(lp); o.start(); nodes.push(o);
+      });
     });
   }
 
@@ -309,41 +361,45 @@ class Sketch {
   }
 
   _texture(preset) {
-    (this.texNodes || []).forEach((n) => { try { n.stop(); } catch { /* */ } });
-    this.texNodes = [];
-    if (!preset) return;
-    const ctx = this.ctx, chain = (type, f, q) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
-    const amp = ctx.createGain(); amp.connect(this.texBus);
-    const recipes = {
-      surf: () => { const f = chain("lowpass", 900, 0.4); f.connect(amp); this.texNodes.push(this._lfo(amp.gain, 0.09, 0.45, 0.5)); return f; },
-      rain_soft: () => { const f = chain("highpass", 2200, 0.5); f.connect(amp); amp.gain.value = 0.25; return f; },
-      rain_heavy: () => { const f = chain("highpass", 900, 0.5); f.connect(amp); amp.gain.value = 0.45; return f; },
-      stream: () => { const f = chain("bandpass", 1400, 0.8); f.connect(amp); this.texNodes.push(this._lfo(f.frequency, 3.1, 300, 1400)); amp.gain.value = 0.6; return f; },
-      wind: () => { const f = chain("bandpass", 500, 2); f.connect(amp); this.texNodes.push(this._lfo(f.frequency, 0.07, 300, 600)); amp.gain.value = 0.9; return f; },
-      hush: () => { const f = chain("lowpass", 500, 0.3); f.connect(amp); amp.gain.value = 0.35; return f; },
-      fire: () => { const f = chain("lowpass", 1200, 0.5); f.connect(amp); amp.gain.value = 0.3; return f; },
-      murmur: () => { const f = chain("bandpass", 450, 1.2); f.connect(amp); this.texNodes.push(this._lfo(amp.gain, 0.7, 0.25, 0.5)); return f; },
-      cafe: () => { const f = chain("bandpass", 500, 1); f.connect(amp); this.texNodes.push(this._lfo(amp.gain, 0.6, 0.2, 0.45)); return f; },
-      city: () => { const f = chain("lowpass", 350, 0.5); f.connect(amp); this.texNodes.push(this._lfo(amp.gain, 0.05, 0.35, 0.6)); return f; },
-      night_street: () => { const f = chain("lowpass", 400, 0.5); f.connect(amp); this.texNodes.push(this._lfo(amp.gain, 0.04, 0.35, 0.55)); return f; },
-    };
-    const head = (recipes[preset] || recipes.hush)();
-    this.texNodes.push(this._noiseSrc(head));
+    this._swapLayer("texture", this.texBus, (out, nodes) => {
+      if (!preset) return false;
+      const ctx = this.ctx, chain = (type, f, q) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+      const amp = ctx.createGain(); amp.connect(out);
+      // [filter type, Hz, Q, level] and an optional LFO [target, rate, depth, base]
+      const recipes = {
+        surf: ["lowpass", 900, 0.4, 0.5, ["gain", 0.09, 0.45, 0.5]],
+        rain_soft: ["highpass", 2200, 0.5, 0.25],
+        rain_heavy: ["highpass", 900, 0.5, 0.45],
+        stream: ["bandpass", 1400, 0.8, 0.6, ["freq", 3.1, 300, 1400]],
+        wind: ["bandpass", 500, 2, 0.9, ["freq", 0.07, 300, 600]],
+        hush: ["lowpass", 500, 0.3, 0.35],
+        fire: ["lowpass", 1200, 0.5, 0.3],
+        murmur: ["bandpass", 450, 1.2, 0.5, ["gain", 0.7, 0.25, 0.5]],
+        cafe: ["bandpass", 500, 1, 0.45, ["gain", 0.6, 0.2, 0.45]],
+        city: ["lowpass", 350, 0.5, 0.6, ["gain", 0.05, 0.35, 0.6]],
+        night_street: ["lowpass", 400, 0.5, 0.55, ["gain", 0.04, 0.35, 0.55]],
+      };
+      const [type, hz, q, level, lfo] = recipes[preset] || recipes.hush;
+      const f = chain(type, hz, q); f.connect(amp); amp.gain.value = level;
+      if (lfo) nodes.push(this._lfo(lfo[0] === "gain" ? amp.gain : f.frequency, lfo[1], lfo[2], lfo[3]));
+      nodes.push(this._noiseSrc(f));
+    });
   }
 
+  // continuous procedural air (wind, leaves)
   _airBed(kind) {
-    (this.airNodes || []).forEach((n) => { try { n.stop(); } catch { /* */ } });
-    this.airNodes = [];
-    if (kind !== "leaves" && kind !== "desert_wind") return;
-    const ctx = this.ctx, amp = ctx.createGain(); amp.connect(this.airBus);
-    const centers = kind === "leaves" ? [3500, 6000] : [900, 2600];
-    for (const c of centers) {
-      const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = kind === "leaves" ? 1 : 4;
-      f.connect(amp);
-      this.airNodes.push(this._lfo(f.frequency, rand(0.05, 0.12), c * 0.3, c));
-      this.airNodes.push(this._noiseSrc(f));
-    }
-    this.airNodes.push(this._lfo(amp.gain, kind === "leaves" ? 0.23 : 0.08, 0.25, kind === "leaves" ? 0.3 : 0.6));
+    this._swapLayer("air", this.airBus, (out, nodes) => {
+      if (kind !== "leaves" && kind !== "desert_wind") return false;
+      const ctx = this.ctx, amp = ctx.createGain(); amp.connect(out);
+      const centers = kind === "leaves" ? [3500, 6000] : [900, 2600];
+      for (const c of centers) {
+        const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = kind === "leaves" ? 1 : 4;
+        f.connect(amp);
+        nodes.push(this._lfo(f.frequency, rand(0.05, 0.12), c * 0.3, c));
+        nodes.push(this._noiseSrc(f));
+      }
+      nodes.push(this._lfo(amp.gain, kind === "leaves" ? 0.23 : 0.08, 0.25, kind === "leaves" ? 0.3 : 0.6));
+    });
   }
 
   _noiseBuffer(sec) {

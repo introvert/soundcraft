@@ -1,0 +1,10 @@
+# Polymeter soundscapes: scripts/hypno.py, textures.py, voices.py, evaluate_tracks.py (and their tests)
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+numpy>=1.24
+scipy>=1.10
+numba>=0.58
+pedalboard>=0.7.4
+soundfile>=0.12
+pyloudnorm>=0.1.1
+pytest>=7
+# The reference analysis (analyse_reference*.py) needs its own venvs: see docs/workflow/analysing-a-reference.md

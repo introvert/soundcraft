@@ -5,8 +5,9 @@ five parallel formant band-passes for a vowel. Choirs stack detuned, offset voic
 speech-like voices (short syllables, falling pitch, random vowels) far away.
 """
 import numpy as np
-from numba import njit
-from scipy.signal import butter, lfilter, sosfilt
+from scipy.signal import butter, lfilter
+
+from dsp import blep_saw, bp_coefs, filt, hz, normalize, pan, put
 
 # (freqs Hz, amps dB, bandwidths Hz) per voice type and vowel: standard formant tables
 VOWELS = {
@@ -34,55 +35,22 @@ VOWELS = {
 }
 
 
-def hz(m):
-    return 440.0 * 2 ** ((np.asarray(m, dtype=float) - 69) / 12)
-
-
-@njit(cache=True)
-def _saw(f0, sr, ph0):
-    """PolyBLEP saw from a per-sample frequency array."""
-    n = len(f0)
-    y = np.empty(n)
-    ph = ph0
-    for i in range(n):
-        dt = f0[i] / sr
-        v = 2.0 * ph - 1.0
-        if ph < dt:
-            t = ph / dt
-            v -= t + t - t * t - 1.0
-        elif ph > 1.0 - dt:
-            t = (ph - 1.0) / dt
-            v -= t * t + t + t + 1.0
-        y[i] = v
-        ph += dt
-        if ph >= 1.0:
-            ph -= 1.0
-    return y
-
-
-def _bp_coefs(f, bw, sr):
-    w0 = 2 * np.pi * f / sr
-    alpha = np.sin(w0) * bw / (2 * f)
-    a0 = 1 + alpha
-    return np.array([alpha, 0, -alpha]) / a0, np.array([1, -2 * np.cos(w0) / a0, (1 - alpha) / a0])
-
-
 def formant(src, voice, vowel, sr):
     freqs, amps, bws = VOWELS[voice][vowel]
     y = np.zeros_like(src)
     for f, a, bw in zip(freqs, amps, bws):
         if f < sr * 0.45:
-            b, aa = _bp_coefs(f, bw, sr)
+            b, aa = bp_coefs(f, bw, sr)
             y += 10 ** (a / 20) * lfilter(b, aa, src)
     return y
 
 
 def _source(f0, sr, rng, breath):
     """Glottal-ish source: saw tilted to ~-12 dB/oct, plus breath noise pulsed with the cycle."""
-    saw = _saw(f0, sr, rng.uniform())
+    saw = blep_saw(f0, sr, rng.uniform())
     b, a = butter(1, 700, "lowpass", fs=sr)
     voiced = lfilter(b, a, saw) * 3.0
-    noise = sosfilt(butter(2, 1200, "highpass", fs=sr, output="sos"), rng.standard_normal(len(f0)))
+    noise = filt(rng.standard_normal(len(f0)), sr, lo=1200)
     ph = np.cumsum(f0) / sr
     pulse = 0.4 + 0.6 * (0.5 + 0.5 * np.cos(2 * np.pi * ph))
     return (1 - breath) * voiced + breath * 0.5 * noise * pulse
@@ -98,16 +66,16 @@ def sing(midi, dur, sr, rng, vowel="a", voice="alto", breath=0.25, vib=0.22, att
         semis += (glide_from - midi) * np.exp(-t / 0.08)
     rate = rng.uniform(4.6, 5.6)
     semis += vib * np.sin(2 * np.pi * rate * t + rng.uniform(0, 6.28)) * np.clip((t - 0.35) / 0.8, 0, 1)
-    drift = np.interp(t, np.arange(0, t[-1] + 0.5, 0.5), rng.normal(0, 0.06, len(np.arange(0, t[-1] + 0.5, 0.5))))
+    knots = np.arange(0, t[-1] + 0.5, 0.5)                       # slow random pitch drift
+    drift = np.interp(t, knots, rng.normal(0, 0.06, len(knots)))
     f0 = hz(midi) * 2 ** ((semis + drift) / 12)
-    src = (sosfilt(butter(2, 900, "highpass", fs=sr, output="sos"), rng.standard_normal(n)) if whisper
-           else _source(f0, sr, rng, breath))
+    src = filt(rng.standard_normal(n), sr, lo=900) if whisper else _source(f0, sr, rng, breath)
     y = formant(src, voice, vowel, sr)
     env = np.clip(t / attack, 0, 1) ** 1.5
     tail = np.clip((dur + release - t) / release, 0, 1)
     env *= np.where(t < dur, 1.0, tail ** 2)
     y *= env
-    return y / (np.sqrt(np.mean(y ** 2)) + 1e-9)
+    return normalize(y, eps=1e-9)
 
 
 def choir(notes, dur, sr, rng, vowel="a", voice="alto", per_note=3, cents=12, breath=0.3, attack=1.2,
@@ -120,10 +88,7 @@ def choir(notes, dur, sr, rng, vowel="a", voice="alto", per_note=3, cents=12, br
             y = sing(m + rng.normal(0, cents / 100), dur, sr, rng, vowel, voice, breath=breath,
                      vib=rng.uniform(0.1, 0.22), attack=attack * rng.uniform(0.8, 1.3), release=release)
             off = int(rng.uniform(0, 0.15) * sr)
-            p = rng.uniform(-0.75, 0.75)
-            e = min(n, off + len(y))
-            out[off:e, 0] += y[: e - off] * np.sqrt((1 - p) / 2)
-            out[off:e, 1] += y[: e - off] * np.sqrt((1 + p) / 2)
+            put(out, off, pan(y, rng.uniform(-0.75, 0.75)))
     return out / max(1, len(notes) * per_note) ** 0.5
 
 
@@ -133,7 +98,7 @@ def _babble_segment(seconds, sr, rng, voices):
     for v in range(voices):
         female = rng.uniform() < 0.5
         vt, base = ("alto", rng.uniform(185, 235)) if female else ("tenor", rng.uniform(100, 140))
-        pan, lvl = rng.uniform(-0.9, 0.9), rng.uniform(0.3, 1.0)
+        place, lvl = rng.uniform(-0.9, 0.9), rng.uniform(0.3, 1.0)
         pos = rng.uniform(0, 1.0)
         while pos < seconds - 1.0:
             syl = int(rng.integers(2, 6))                  # a "word": falling pitch over its syllables
@@ -144,14 +109,11 @@ def _babble_segment(seconds, sr, rng, voices):
                 f0 = base * (1.1 - 0.15 * s / syl) * (1 + 0.08 * np.sin(np.pi * tt / d)) * rng.uniform(0.95, 1.05)
                 src = _source(np.full(m, 1.0) * f0, sr, rng, 0.2)
                 y = formant(src, vt, "aeiou"[rng.integers(5)], sr) * np.sin(np.pi * tt / d) ** 0.8
-                y /= np.sqrt(np.mean(y ** 2)) + 1e-9
-                i = int(pos * sr)
-                e = min(n, i + m)
-                out[i:e, 0] += y[: e - i] * lvl * np.sqrt((1 - pan) / 2)
-                out[i:e, 1] += y[: e - i] * lvl * np.sqrt((1 + pan) / 2)
+                y = normalize(y, eps=1e-9)
+                put(out, int(pos * sr), pan(y * lvl, place))
                 pos += d + rng.uniform(0.0, 0.05)
             pos += rng.uniform(0.15, 1.4)
-    return sosfilt(butter(2, 2800, "lowpass", fs=sr, output="sos"), out, axis=0)
+    return filt(out, sr, hi=2800)
 
 
 def babble(n, sr, rng, voices=12, seg_s=40.0, fade_s=3.0):

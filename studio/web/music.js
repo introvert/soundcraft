@@ -1,23 +1,20 @@
-// Note names <-> MIDI, shared by the editor and the sketch synth.
-const Music = (() => {
+// Note names <-> MIDI and chord symbols, shared by the editor and the sketch synth.
+export const Music = (() => {
   const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-  const FLAT = { Db: 1, Eb: 3, Gb: 6, Ab: 8, Bb: 10, Cb: 11, Fb: 4 };
 
   const name = (m) => `${NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
   const pcName = (pc) => NAMES[((pc % 12) + 12) % 12];
 
-  // "A2", "c#4", "Bb3", "60" -> MIDI number, or null
+  const accidental = (acc) => (acc === "#" || acc === "♯" ? 1 : acc === "b" || acc === "♭" ? -1 : 0);
+
+  // "A2", "c#4", "Bb3", "60" -> MIDI number, or null. Accidentals cross octaves
+  // the way they are spelled: Cb4 = B3 (59), B#3 = C4 (60).
   function parse(tok) {
     tok = String(tok).trim();
     if (/^\d+$/.test(tok)) return Number(tok);
     const m = tok.match(/^([A-Ga-g])([#b♯♭]?)(-?\d)$/);
     if (!m) return null;
-    const letter = m[1].toUpperCase();
-    let pc = NAMES.indexOf(letter);
-    const acc = m[2].replace("♯", "#").replace("♭", "b");
-    if (acc === "#") pc += 1;
-    if (acc === "b") pc = FLAT[letter + "b"] ?? pc - 1;
-    return (Number(m[3]) + 1) * 12 + pc;
+    return (Number(m[3]) + 1) * 12 + NAMES.indexOf(m[1].toUpperCase()) + accidental(m[2]);
   }
 
   // "A2 E3 A3" -> {notes:[45,52,57], bad:[...]}
@@ -40,24 +37,26 @@ const Music = (() => {
     ["maj7", [0, 4, 7, 11]], ["m7", [0, 3, 7, 10]], ["7", [0, 4, 7, 10]], ["m(maj7)", [0, 3, 7, 11]],
     ["m7b5", [0, 3, 6, 10]], ["dim7", [0, 3, 6, 9]],
     ["maj7#11", [0, 4, 7, 11, 18]], ["m11", [0, 3, 7, 10, 14, 17]], ["11", [0, 7, 10, 14, 17]],
-    ["6/9", [0, 4, 7, 9, 14]], ["m6", [0, 3, 7, 9]], ["6", [0, 4, 7, 9]],
-    ["add9", [0, 4, 7, 14]], ["madd9", [0, 3, 7, 14]],
+    ["6/9", [0, 4, 7, 9, 14]], ["m6/9", [0, 3, 7, 9, 14]], ["m6", [0, 3, 7, 9]], ["6", [0, 4, 7, 9]],
+    ["add9", [0, 4, 7, 14]], ["madd9", [0, 3, 7, 14]], ["add11", [0, 4, 7, 17]],
     ["sus2", [0, 2, 7]], ["sus4", [0, 5, 7]], ["7sus4", [0, 5, 7, 10]],
     ["", [0, 4, 7]], ["m", [0, 3, 7]], ["dim", [0, 3, 6]], ["aug", [0, 4, 8]], ["5", [0, 7]],
   ];
-  const ALIASES = { M7: "maj7", "Δ": "maj7", "Δ7": "maj7", min: "m", min7: "m7", "-": "m", "-7": "m7", "ø": "m7b5", "°": "dim", "+": "aug", maj: "", M: "", min9: "m9", M9: "maj9", "69": "6/9", sus: "sus4" };
+  const ALIASES = {
+    M7: "maj7", "Δ": "maj7", "Δ7": "maj7", maj: "", M: "", M9: "maj9",
+    min: "m", min7: "m7", min9: "m9", "-": "m", "-7": "m7", "-9": "m9",
+    mM7: "m(maj7)", mmaj7: "m(maj7)", "m(M7)": "m(maj7)", "-(maj7)": "m(maj7)",
+    "ø": "m7b5", "ø7": "m7b5", "°": "dim", "°7": "dim7", o: "dim", o7: "dim7", "+": "aug",
+    "69": "6/9", m69: "m6/9", sus: "sus4", "7sus": "7sus4", "maj7(#11)": "maj7#11",
+  };
 
-  function pcOf(letter, acc) {
-    let pc = NAMES.indexOf(letter.toUpperCase());
-    if (acc === "#" || acc === "♯") pc += 1;
-    if (acc === "b" || acc === "♭") pc -= 1;
-    return (pc + 12) % 12;
-  }
+  const pcOf = (letter, acc) => (NAMES.indexOf(letter.toUpperCase()) + accidental(acc) + 12) % 12;
 
-  // "Am9", "Fmaj7/C", "Bbadd9" → spread voicing like the built-in themes:
-  // bass root in octave 2, its fifth, then the colour tones ascending from an octave above the bass.
+  // "Am9", "Fmaj7/C", "Bbadd9", "G6/9" → spread voicing like the built-in themes:
+  // bass in octave 2, the root's fifth, then the colour tones ascending from an octave above the bass.
   function voice(symbol) {
-    const m = String(symbol).trim().replace("6/9", "69").match(/^([A-Ga-g])([#b♯♭]?)([^/]*)(?:\/([A-Ga-g])([#b♯♭]?))?$/);
+    const m = String(symbol).replace(/\s+/g, "").replace("6/9", "69")
+      .match(/^([A-Ga-g])([#b♯♭]?)([^/]*)(?:\/([A-Ga-g])([#b♯♭]?))?$/);
     if (!m) return null;
     let q = m[3].trim(); q = ALIASES[q] ?? q;
     const found = QUALITIES.find(([n]) => n === q); if (!found) return null;
@@ -66,7 +65,7 @@ const Music = (() => {
     const notes = [bass];
     const rootLow = bass + ((root - bassPc) % 12 + 12) % 12;
     const ivs = found[1];
-    if (ivs.includes(7)) notes.push(rootLow + 7 < bass + 5 ? rootLow + 19 : rootLow + 7);
+    if (ivs.includes(7)) notes.push(rootLow + 7);            // rootLow >= bass, so this is above it
     let prev = Math.max(...notes);
     for (const iv of ivs) {
       if (iv === 7 || (iv === 0 && bassPc === root)) continue;

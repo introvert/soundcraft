@@ -1,16 +1,6 @@
-import json, socket, sys, os
+import os, sys
 D = sys.argv[1]
-def x(cmd, p, t=300):
-    s = socket.create_connection(("127.0.0.1", 47123), timeout=t)
-    s.sendall((json.dumps({"id": 1, "method": "engine.execute", "params": {"command": cmd, "params": p}}) + "\n").encode())
-    buf = b""
-    while not buf.endswith(b"\n"):
-        c = s.recv(1 << 20)
-        if not c: break
-        buf += c
-    r = json.loads(buf)
-    if not r.get("ok"): sys.exit(f"FAILED {cmd} {p} -> {r}")
-    return r["result"]
+from sc import x
 def lufs():
     r = x("file.bounce_mix", {"path": f"{D}/probe.wav", "format": "wav", "start": 0, "end": {"seconds": 64}})
     return r["lufs"], r["peak_db"]

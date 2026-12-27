@@ -107,7 +107,7 @@ def transcribe(wav, midi_out, grid, fmin, fmax, onset_thr=0.5, frame_thr=0.3):
     return sorted(out, key=lambda n: (n["step"], n["pitch"]))
 
 
-def step_sequence(notes, n_steps, mono=True):
+def step_sequence(notes, n_steps):
     """One symbol per step: the loudest note starting there (or None)."""
     seq = [None] * n_steps
     best = [0.0] * n_steps
@@ -123,14 +123,11 @@ def exact_period(seq, a, b, max_p=160, pitch=True):
     seg = seq[a:b]
     res = []
     for p in range(2, min(max_p, (b - a) // 2)):
-        x, y = seg[:-p], seg[p:]
-        if pitch:
-            both = [(u, v) for u, v in zip(x, y) if u is not None or v is not None]
-            m = sum(u == v for u, v in both) / max(1, len(both))
-        else:
-            both = [(u, v) for u, v in zip(x, y) if u is not None or v is not None]
-            m = sum((u is None) == (v is None) for u, v in both) / max(1, len(both))
-        res.append((p, round(m, 3)))
+        both = [(u, v) for u, v in zip(seg[:-p], seg[p:]) if u is not None or v is not None]
+        same = (u == v for u, v in both) if pitch else ((u is None) == (v is None) for u, v in both)
+        res.append((p, round(sum(same) / max(1, len(both)), 3)))
+    if not res:                                     # window too short to hold two periods
+        return [(0, 0.0)]
     res.sort(key=lambda r: (-r[1], r[0]))
     # prefer the shortest period within 2% of the best (multiples match equally well)
     top = res[0][1]

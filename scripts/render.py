@@ -4,8 +4,8 @@ from jucestate import wrap
 from pedalboard import load_plugin
 from mido import Message
 SR, LOOP, TAIL = 48000, 64, 16
-OUT = "/Users/afx/Music/SoundCraft/Audio Files/"
-P = "/Library/Application Support/Surge XT/patches_factory/Pads/"
+from paths import SC_AUDIO as OUT, SURGE_DATA, SURGE_VST3
+P = SURGE_DATA + "patches_factory/Pads/"
 chords = [[50, 57, 64, 69], [46, 53, 57, 62, 64], [53, 60, 64, 67], [48, 55, 62, 64, 69]]
 
 def events(notes):  # notes: (pitch, start_s, length_s, vel) -> mido msgs with delta times in seconds
@@ -24,7 +24,7 @@ air = [(sorted(ch)[k] + 24, i * 16 + 4.0 + k * 3.0, 9.0, 50) for i, ch in enumer
 
 layers = {"Surge Body (MKS-70)": ("MKS-70 Warm Pad", body), "Surge Motion (Growth)": ("Growth", motion), "Surge Air (Distant)": ("Distant", air)}
 for name, (patch, notes) in layers.items():
-    surge = load_plugin("/Library/Audio/Plug-Ins/VST3/Surge XT.vst3")
+    surge = load_plugin(SURGE_VST3)
     fxp = open(P + patch + ".fxp", "rb").read()
     surge.raw_state = wrap(fxp[60:])
     surge([], duration=1.0, sample_rate=SR, num_channels=2)

@@ -1,7 +1,7 @@
 """Build v2: swap the v1 Surge layers for the v2 renders, process, balance and export."""
-import sys
 from sc import x
-V2 = "/Users/afx/code/experiments/soundcraft/v2/"
+from paths import REPO
+V2 = f"{REPO}/v2/"
 sec = lambda v: {"seconds": v}
 
 x("session.save_as", {"path": V2 + "Meditative Pad v2.scraft"})

@@ -24,7 +24,8 @@ key without the description changing.
 
 Each type has a target [entertainment level](../concepts/entertainment-level.md); measured levels are listed there. Check how a render came out with `.venv/bin/python scripts/evaluate_tracks.py` (add `--fun` for the entertainment level) (see [the concept's checks](../concepts/polymeter-interlock.md#checking-a-render)).
 
-Render any of them with `.venv/bin/python scripts/hypno.py <preset>`, or every one with `--all`.
+Render any of them with `.venv/bin/python scripts/hypno.py <preset>`, or every one with `--all`
+(presets are defined in `scripts/presets.py`).
 Output goes to `tracks/<preset>/`: `mix.wav`, `stems/*.wav` and `sequence.json` (the resolved
 recipe). Audio is not committed.
 

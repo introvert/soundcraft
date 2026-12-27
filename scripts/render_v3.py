@@ -7,7 +7,8 @@ from pedalboard import load_plugin
 from mido import Message
 
 LOOP, TAIL = 96, 40
-OUT = "/Users/afx/code/experiments/soundcraft/v3/audio/"
+from paths import REPO, SURGE_DATA, SURGE_VST3
+OUT = f"{REPO}/v3/audio/"
 hz = lambda midi, cents=0: 440 * 2 ** ((midi - 69 + cents / 100) / 12)
 buf = lambda: np.zeros((2, (LOOP + TAIL) * SR))
 
@@ -33,8 +34,8 @@ tingsha(ting, 0.4, vel=1.0); tingsha(ting, 48.2, f0=2520, vel=0.8)
 loop_write(OUT + "v3 Tingsha.wav", ting, LOOP)
 
 # low drone: Surge 'Sorrowful' on D1/D2 + A2, re-triggered every 48 s so it never dies
-surge = load_plugin("/Library/Audio/Plug-Ins/VST3/Surge XT.vst3")
-fxp = open("/Library/Application Support/Surge XT/patches_3rdparty/Nick Moritz/Pads/Sorrowful.fxp", "rb").read()
+surge = load_plugin(SURGE_VST3)
+fxp = open(SURGE_DATA + "patches_3rdparty/Nick Moritz/Pads/Sorrowful.fxp", "rb").read()
 surge.raw_state = wrap(fxp[60:]); surge([], duration=1.0, sample_rate=SR, num_channels=2)
 msgs, t = [], 0.0
 for start in (0, 48):

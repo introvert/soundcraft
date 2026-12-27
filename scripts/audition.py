@@ -4,8 +4,8 @@ from jucestate import wrap
 from pedalboard import load_plugin
 from mido import Message
 SR = 48000
-surge = load_plugin("/Library/Audio/Plug-Ins/VST3/Surge XT.vst3")
-root = "/Library/Application Support/Surge XT/"
+from paths import SURGE_DATA as root, SURGE_VST3
+surge = load_plugin(SURGE_VST3)
 cands = [root + "patches_factory/Pads/" + n + ".fxp" for n in
          ["MKS-70 Warm Pad", "Winter Warmer", "Still", "Distant", "Ghost Pad", "Verb Pad", "Sunday", "Growth", "Harmonic Sweep", "Choir Pad Thing", "Pad 3", "Well"]]
 cands += sorted(glob.glob(root + "patches_3rdparty/Slowboat/**/*.fxp", recursive=True))[:0]

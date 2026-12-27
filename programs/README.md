@@ -34,7 +34,8 @@ time from the program's `category` (`compose/arcs.py`).
 ```jsonc
 {
   "format": "soundcraft.soundscape",
-  "version": 1,
+  "version": 1,                         // program format version
+  "packVersion": "1.0.0",               // version of the pack it renders; raise it to change a published pack
   "slug": "deep_ocean",                 // → pack id deepwave.<slug>, file name
   "name": "Deep Ocean",
   "category": "sleep",                  // focus|calm|sleep|energy|explore|nature|meditate: arc, binaural, duration
