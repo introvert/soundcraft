@@ -124,6 +124,13 @@ def test_api_approve_needs_the_heard_render(studio):
     (tmp / "renders" / "deep_ocean").mkdir(parents=True)
     (tmp / "renders" / "deep_ocean" / "program.json").write_text(json.dumps({**prog, "breathDb": 1.0}))
     assert _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "approve"})[0] == 409
+    # The right program, but no record of which build its preview played (or another version's).
+    (tmp / "renders" / "deep_ocean" / "program.json").write_text(json.dumps(prog))
+    assert _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "approve"})[0] == 409
+    (tmp / "renders" / "deep_ocean" / "qa.json").write_text(json.dumps({"version": "2.0.0", "manifestSha256": "ab"}))
+    assert _call(f"{base}/api/jobs", "POST", {"program": prog, "kind": "approve"})[0] == 409
+    (tmp / "renders" / "deep_ocean" / "qa.json").write_text(json.dumps({"version": "1.0.0", "manifestSha256": "ab"}))
+    assert server.heard(prog)
 
 
 def test_renders_report_release_state(studio):
@@ -192,6 +199,63 @@ def test_broken_saved_program_does_not_break_the_library(studio):
     status, lib = _call(f"{base}/api/programs")
     assert status == 200 and lib["saved"] == []
     assert _call(f"{base}/api/programs/broken")[0] == 404
+
+
+def test_save_does_not_share_a_temp_file(studio):
+    """Two PUTs of one slug used to write the same `.<slug>.json.tmp` (threaded server)."""
+    base, tmp = studio
+    (tmp / "programs" / ".deep_ocean.json.tmp").mkdir(parents=True)   # the old shared path, taken
+    prog = _call(f"{base}/api/programs/deep_ocean?source=builtin")[1]
+    assert _call(f"{base}/api/programs/deep_ocean", "PUT", prog)[0] == 200
+    assert json.loads((tmp / "programs" / "deep_ocean.json").read_text()) == prog
+    assert sorted(p.name for p in (tmp / "programs").iterdir()) == [".deep_ocean.json.tmp", "deep_ocean.json"]
+
+
+def test_concurrent_saves_all_succeed(studio):
+    base, tmp = studio
+    prog = _call(f"{base}/api/programs/deep_ocean?source=builtin")[1]
+    results = []
+    threads = [threading.Thread(target=lambda i=i: results.append(
+        _call(f"{base}/api/programs/deep_ocean", "PUT", {**prog, "breathDb": float(i)})[0])) for i in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert results == [200] * 8
+    assert json.loads((tmp / "programs" / "deep_ocean.json").read_text())["slug"] == "deep_ocean"
+
+
+def test_late_kill_skips_a_finished_job(monkeypatch):
+    """The cancel's SIGKILL fires after the grace period: if the job has exited by
+    then its pid may belong to someone else, so nothing is signalled."""
+    import subprocess
+    sent = []
+    monkeypatch.setattr(server, "_signal_group", lambda proc, kill=False: sent.append(kill))
+    done = subprocess.Popen([sys.executable, "-c", "pass"])
+    done.wait()
+    server._kill_if_running(done)
+    assert sent == []
+    alive = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        server._kill_if_running(alive)
+        assert sent == [True]
+    finally:
+        alive.kill()
+        alive.wait()
+
+
+def test_invalid_committed_program_is_reported_not_fatal(studio, monkeypatch, tmp_path):
+    from compose import library
+    app_programs = tmp_path / "app_programs"
+    app_programs.mkdir()
+    bad = programs.from_theme(themes.BY_SLUG["sunrise"]) | {"category": "party"}
+    (app_programs / "sunrise.json").write_text(json.dumps(bad))
+    monkeypatch.setattr(library, "PROGRAMS", app_programs)
+    base, _ = studio
+    env = _call(f"{base}/api/env")[1]
+    assert env["builtinCount"] == len(themes.THEMES)        # was 0: every built-in theme vanished
+    assert len(env["programErrors"]) == 1 and "category" in env["programErrors"][0]
+    assert _call(f"{base}/api/programs")[1]["builtin"]
 
 
 def test_host_name():
@@ -388,7 +452,7 @@ def test_job_body_must_be_an_object(studio):
 
 def test_job_request_clamps_minutes_and_notes():
     prog = programs.from_theme(themes.BY_SLUG["deep_ocean"])
-    assert server.job_request({"program": prog, "minutes": 999})[3] == 30.0
+    assert server.job_request({"program": prog, "minutes": 999})[3] == 10.0      # compose.preview.MAX_MINUTES
     assert server.job_request({"program": prog, "minutes": 0})[3] == 0.5
     assert server.job_request({"program": prog, "notes": "x" * 900})[4] == "x" * 500
 
@@ -425,12 +489,20 @@ def fake_compose(monkeypatch, tmp_path):
     mod("render", N_PADS=4, N_AIRS=2, N_ARPS=4, SR=48000, render_pad=loop, render_air=loop, render_arp=loop)
     packs = tmp_path / "packs"
 
+    class BuildError(RuntimeError):
+        pass
+
     def build(theme, kbps):
         calls.append(("build", theme.slug, theme.version, kbps))
-        return packs / theme.version, {"verdict": "warn", "assets": {"pad1": {"checks": {
+        if theme.version == "7.0.0":
+            raise BuildError("deepwave.deep_ocean 7.0.0 is published: … raise the version")
+        d = packs / theme.version
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "pack.json").write_text(json.dumps({"pack": {"version": theme.version}}))
+        return d, {"verdict": "warn", "assets": {"pad1": {"checks": {
             "lufs": {"status": "warn", "value": -20}, "peak": {"status": "pass", "value": -2}}}}}
-    mod("build", build=build, PAD_KBPS=96)
-    mod("preview", preview=lambda slug, minutes, out: calls.append(("preview", slug, minutes, out)))
+    mod("build", build=build, PAD_KBPS=96, BuildError=BuildError)
+    mod("preview", preview=lambda slug, minutes, out, pack=None: calls.append(("preview", slug, minutes, out, pack)))
     mod("library", pack_dir=lambda slug: packs / "9.0.0", PROGRAMS=tmp_path / "app_programs")
     prog = programs.from_theme(themes.BY_SLUG["deep_ocean"])
     (tmp_path / "p.json").write_text(json.dumps(prog))
@@ -456,34 +528,102 @@ def test_render_job_refuses_bad_loops(fake_compose, capsys, kind, index, needle)
 
 
 def test_render_job_full(fake_compose, capsys):
+    import hashlib
     tmp, calls = fake_compose
     assert render_job.main([str(tmp / "p.json"), str(tmp / "out"), "full", "--minutes", "2"]) == 0
-    assert calls == [("build", "deep_ocean", "1.0.0", 96), ("preview", "deep_ocean", 2.0, tmp / "out")]
+    built = tmp / "packs" / "1.0.0"
+    # the preview plays the build just made — not the highest built version (9.0.0)
+    assert calls == [("build", "deep_ocean", "1.0.0", 96), ("preview", "deep_ocean", 2.0, tmp / "out", built)]
     qa = json.loads((tmp / "out" / "qa.json").read_text())
     assert qa["verdict"] == "warn" and qa["issues"] == ["pad1: lufs -20 (warn)"]
+    assert qa["version"] == "1.0.0"
+    assert qa["manifestSha256"] == hashlib.sha256((built / "pack.json").read_bytes()).hexdigest()
     assert json.loads((tmp / "out" / "program.json").read_text())["slug"] == "deep_ocean"
-    out = capsys.readouterr().out
-    assert "preview plays 9.0.0, not the 1.0.0 just built" in out and "@done" in out
+    assert "@done" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("gate_fails", [False, True])
-def test_render_job_approve(fake_compose, monkeypatch, capsys, gate_fails):
+def test_render_job_full_refused_build_leaves_no_heard_record(fake_compose, capsys):
+    tmp, calls = fake_compose
+    out = tmp / "out"
+    out.mkdir()
+    (out / "program.json").write_text("{}")                 # an earlier render's record
+    (out / "qa.json").write_text("{}")
+    prog = json.loads((tmp / "p.json").read_text())
+    (tmp / "p.json").write_text(json.dumps({**prog, "packVersion": "7.0.0"}))
+    assert render_job.main([str(tmp / "p.json"), str(out), "full"]) == 1
+    assert "is published" in capsys.readouterr().out
+    assert not (out / "program.json").exists() and not (out / "qa.json").exists()
+    assert [c[0] for c in calls] == ["build"]
+
+
+def _heard(tmp, sha="abc123", version="1.0.0", prog=None):
+    """What a full render leaves in <out>: the program and the build it previewed."""
+    out = tmp / "out"
+    out.mkdir(exist_ok=True)
+    prog = prog or json.loads((tmp / "p.json").read_text())
+    (out / "program.json").write_text(json.dumps(prog))
+    (out / "qa.json").write_text(json.dumps({"version": version, "manifestSha256": sha, "verdict": "pass"}))
+
+
+@pytest.fixture()
+def fake_release(monkeypatch, fake_compose):
     import types
     tmp, calls = fake_compose
 
     class GateError(Exception):
         pass
+    state = {"fail": None}
 
-    def approve(pid, version, by, notes):
-        calls.append(("approve", pid, version, by, notes))
-        if gate_fails:
-            raise GateError("QA failed: pad1: lufs")
+    def approve(pid, version, by, notes, *, expect_sha=None):
+        calls.append(("approve", pid, version, by, notes, expect_sha))
+        if state["fail"]:
+            raise GateError(state["fail"])
         return {"approvedBy": "me"}
     monkeypatch.setitem(sys.modules, "release", types.SimpleNamespace(approve=approve, GateError=GateError))
+    return tmp, calls, state
+
+
+@pytest.mark.parametrize("gate_fails", [False, True])
+def test_render_job_approve(fake_release, capsys, gate_fails):
+    tmp, calls, state = fake_release
+    state["fail"] = "QA failed: pad1: lufs" if gate_fails else None
+    _heard(tmp, sha="feedbeef")
     code = render_job.main([str(tmp / "p.json"), str(tmp / "out"), "approve", "--notes=-ok on headphones"])
-    assert calls == [("approve", "deepwave.deep_ocean", "1.0.0", None, "-ok on headphones")]
+    # the sign-off is tied to the build the preview played
+    assert calls == [("approve", "deepwave.deep_ocean", "1.0.0", None, "-ok on headphones", "feedbeef")]
     committed = tmp / "app_programs" / "deep_ocean.json"
     if gate_fails:
         assert code == 1 and "QA failed" in capsys.readouterr().out and not committed.exists()
+        assert list((tmp / "app_programs").iterdir()) == []      # no temp file left behind
     else:
         assert code == 0 and json.loads(committed.read_text())["slug"] == "deep_ocean"
+
+
+@pytest.mark.parametrize("heard", [
+    None,                                                   # never previewed
+    {"version": "0.9.0"},                                   # a preview of another packVersion
+    {"prog": {"slug": "deep_ocean", "breathDb": 1.0}},      # a preview of another program
+    {"sha": ""},                                            # a record from before the sha was kept
+])
+def test_render_job_approve_needs_the_previewed_build(fake_release, capsys, heard):
+    tmp, calls, _ = fake_release
+    if heard is not None:
+        _heard(tmp, **heard)
+    assert render_job.main([str(tmp / "p.json"), str(tmp / "out"), "approve"]) == 1
+    assert "Build + preview" in capsys.readouterr().out
+    assert calls == []
+
+
+def test_render_job_approve_never_downgrades_the_committed_program(fake_release, capsys):
+    tmp, calls, _ = fake_release
+    committed = tmp / "app_programs" / "deep_ocean.json"
+    committed.parent.mkdir()
+    committed.write_text(json.dumps({"slug": "deep_ocean", "packVersion": "1.2.0"}))
+    _heard(tmp)
+    assert render_job.main([str(tmp / "p.json"), str(tmp / "out"), "approve"]) == 1
+    assert "already at packVersion 1.2.0" in capsys.readouterr().out
+    assert calls == [] and json.loads(committed.read_text())["packVersion"] == "1.2.0"
+    prog = json.loads((tmp / "p.json").read_text()) | {"packVersion": "1.2.0"}   # same version: fine
+    (tmp / "p.json").write_text(json.dumps(prog))
+    _heard(tmp, version="1.2.0", prog=prog)
+    assert render_job.main([str(tmp / "p.json"), str(tmp / "out"), "approve"]) == 0

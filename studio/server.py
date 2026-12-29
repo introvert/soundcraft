@@ -67,6 +67,7 @@ KEEP_JOBS = 20                                         # finished jobs remembere
 LOG_LINES = 400                                        # log lines kept per job
 LOG_LINE_CHARS = 2000
 KILL_GRACE_SEC = 5                                     # SIGTERM → SIGKILL on cancel
+MAX_MINUTES = 10.0                                     # compose.preview.MAX_MINUTES: every stem is held in memory
 
 
 def _read_json(path: Path):
@@ -81,14 +82,18 @@ def _read_json(path: Path):
 # Recomputed on every call (cheap; picks up a new checkout or Surge install
 # without restarting).
 
-def _builtin_themes() -> dict[str, dict]:
+def _builtin_themes(errors: list[str] | None = None) -> dict[str, dict]:
     """Built-in themes, as shipped: a program committed in the app repo
-    (compose/programs/, written by Approve) replaces its theme."""
+    (compose/programs/, written by Approve) replaces its theme. An invalid committed
+    program is skipped (its theme shows as built in) and reported in `errors`."""
+    found: dict = {}
     try:
         from compose.library import all_themes
-        themes = all_themes()
+        themes = all_themes(found)
     except Exception:                                    # noqa: BLE001 — no generation checkout
         return {}
+    if errors is not None:
+        errors += sorted(found.values())
     return {t.slug: programs.from_theme(t) for t in themes}
 
 
@@ -111,7 +116,8 @@ def _patches() -> list[str]:
 
 
 def environment() -> dict:
-    themes = _builtin_themes()
+    program_errors: list[str] = []
+    themes = _builtin_themes(program_errors)
     # the Surge library, plus every patch a built-in theme uses (so the picker
     # works, and shows what's proven, even where the Surge data dir isn't found)
     used = {p for d in themes.values() for p in (d["instruments"]["body"], d["instruments"]["halo"],
@@ -127,6 +133,7 @@ def environment() -> dict:
             "usedPatches": sorted(used),
         },
         "builtinCount": len(themes),
+        "programErrors": program_errors,                 # invalid compose/programs/*.json (skipped)
     }
 
 
@@ -163,9 +170,15 @@ def save_program(slug: str, prog) -> list[str]:
     if errors:
         return errors
     PROGRAMS.mkdir(exist_ok=True)
-    tmp = PROGRAMS / f".{slug}.json.tmp"
-    tmp.write_text(json.dumps(prog, indent=2, ensure_ascii=False) + "\n")
-    tmp.replace(PROGRAMS / f"{slug}.json")
+    # A temp file of its own: the server is threaded, and two saves of one slug
+    # sharing `.<slug>.json.tmp` could interleave or rename each other's file away.
+    fd, tmp = tempfile.mkstemp(prefix=f".{slug}.", suffix=".json.tmp", dir=PROGRAMS)
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(json.dumps(prog, indent=2, ensure_ascii=False) + "\n")
+        os.replace(tmp, PROGRAMS / f"{slug}.json")
+    finally:
+        Path(tmp).unlink(missing_ok=True)
     return []
 
 
@@ -221,6 +234,14 @@ def _signal_group(proc: subprocess.Popen, kill: bool = False) -> None:
             proc.kill() if kill else proc.terminate()
     except OSError:                                      # already gone
         pass
+
+
+def _kill_if_running(proc: subprocess.Popen) -> None:
+    """The cancel's SIGKILL, only if the job hasn't exited in the grace period: once
+    it has (and been reaped), its pid — and so its process-group id — can be reused
+    by an unrelated process, which killpg would then kill."""
+    if proc.poll() is None:
+        _signal_group(proc, kill=True)
 
 
 class Jobs:
@@ -298,7 +319,7 @@ class Jobs:
                 return False
             job.cancelled = True
         _signal_group(job.proc)
-        timer = threading.Timer(KILL_GRACE_SEC, _signal_group, args=(job.proc,), kwargs={"kill": True})
+        timer = threading.Timer(KILL_GRACE_SEC, _kill_if_running, args=(job.proc,))
         timer.daemon = True
         timer.start()
         return True
@@ -362,6 +383,17 @@ def approval_for(slug: str) -> dict | None:
             **({k: rec[k] for k in ("approvedBy", "approvedAt", "notes")} if rec else {})}
 
 
+def heard(prog: dict) -> bool:
+    """Is the last full render of this slug a preview of exactly this program, with
+    the build it played on record (qa.json: version + manifestSha256)? Approve then
+    signs off that build only: render_job passes the sha to release.approve."""
+    d = RENDERS / prog["slug"]
+    qa = _read_json(d / "qa.json")
+    return (_read_json(d / "program.json") == prog and isinstance(qa, dict)
+            and qa.get("version") == prog.get("packVersion", programs.DEFAULT_PACK_VERSION)
+            and bool(qa.get("manifestSha256")))
+
+
 def _finite(x):
     """JSON for the browser: Python writes -Infinity/NaN (a silent stem's LUFS), JSON.parse rejects them."""
     if isinstance(x, float) and not math.isfinite(x):
@@ -402,7 +434,7 @@ def job_request(body) -> tuple[dict, str, int, float, str] | list[str]:
         minutes = 3.0
     if errors:
         return errors
-    return prog, kind, index, max(0.5, min(30.0, minutes)), str(body.get("notes") or "")[:500]
+    return prog, kind, index, max(0.5, min(MAX_MINUTES, minutes)), str(body.get("notes") or "")[:500]
 
 
 # ── HTTP ───────────────────────────────────────────────────────────────────────
@@ -646,7 +678,7 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(req, list):
             raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, {"errors": req})
         prog, kind, index, minutes, notes = req
-        if kind == "approve" and _read_json(RENDERS / prog["slug"] / "program.json") != prog:
+        if kind == "approve" and not heard(prog):
             raise ApiError(HTTPStatus.CONFLICT, {"errors": [      # approve only what was heard
                 "Build + preview this exact program and listen to it before approving it."]})
         try:
@@ -675,6 +707,8 @@ def main(argv: list[str] | None = None) -> int:
           f"{env['builtinCount']} built-in themes")
     print(f"  Surge XT:   {'installed' if env['surgeInstalled'] else 'not found'}; "
           f"{len(env['options']['patches'])} patches under {env['surgeData']}")
+    for err in env["programErrors"]:
+        print(f"  ⚠ skipped an invalid committed program: {err}")
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     srv.daemon_threads = True
     try:

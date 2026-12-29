@@ -54,10 +54,13 @@ program format and `release.py` live there), Surge XT and ffmpeg, the same as
     raw and before mastering, in a few seconds →
     `compose/<slug>/audition/`.
   - *Build + preview*: the real pipeline, `compose.build` (render, master,
-    encode, manifest, QA) into `generation/output/packs/deepwave.<slug>/`, then
-    `compose.preview` → `compose/<slug>/` (`mix.wav`, `mix_open.wav`,
-    `mix_shipped.wav`, `stems/`, `layers/`, `preview.json`), plus the QA verdict
-    (`qa.json`) and the program it was rendered from (`program.json`).
+    encode, manifest, QA) into `generation/output/packs/deepwave.<slug>/<packVersion>/`,
+    then `compose.preview` of *that* build → `compose/<slug>/` (`mix.wav`,
+    `mix_open.wav`, `mix_shipped.wav`, `stems/`, `layers/`, `preview.json`), plus
+    the QA verdict with the build's version and `manifestSha256` (`qa.json`) and
+    the program it was rendered from (`program.json`). A packVersion that is
+    already approved or published is refused (raise `packVersion`): it is what
+    was signed off or shipped. Previews are at most 10 minutes.
 - **Listen.** Players for the mixes, every stem (with its in-mix LUFS) and loop,
   with a warning when the program has changed since that render.
 - **Save / Download / Import / Duplicate.** Save writes `programs/<slug>.json`
@@ -68,8 +71,10 @@ program format and `release.py` live there), Surge XT and ffmpeg, the same as
 - **Approve for release.** After you have listened to a *Build + preview* of
   exactly the current program, this records the sign-off with
   `release.py approve` (it runs the release gates: QA, `dwpack validate`,
-  licence) and copies the program into the app repo's
-  `generation/compose/programs/`. The panel shows whether the latest build is
+  licence) for the build that preview played — refused if that build has been
+  replaced since (its `manifestSha256` no longer matches `qa.json`) — and copies
+  the program into the app repo's `generation/compose/programs/` (refused if a
+  higher `packVersion` is already committed there). The panel shows whether the latest build is
   approved, rebuilt since its approval, and which version is live. Commit the
   program and `generation/catalog/approvals.json` in soundfocus-app.
 
@@ -90,7 +95,7 @@ app binary) stays a command: see soundfocus-app `docs/SOUNDSCAPE_PIPELINE.md`.
 API: `GET /api/env`, `GET /api/programs`, `GET|PUT|DELETE /api/programs/<slug>`
 (`?source=builtin` to read a theme), `POST /api/validate`, `POST /api/jobs`
 `{program, kind: full|pad|air|arp|approve, index, minutes, notes}` (`index`:
-pad 0–3, air 0–1, arp 0–3; `minutes` 0.5–30, default 3; `notes` for approve),
+pad 0–3, air 0–1, arp 0–3; `minutes` 0.5–10, default 3; `notes` for approve),
 `GET /api/jobs` (the last 20), `GET /api/jobs/<id>`, `DELETE /api/jobs/<id>`
 (cancel: stops the job and its child processes; it ends `failed` with stage
 `cancelled`), `GET /api/renders/<slug>`, `GET /renders/<slug>/<file>` (with

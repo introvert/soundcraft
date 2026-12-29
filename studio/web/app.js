@@ -46,6 +46,7 @@ function renderEnv() {
     h("div", { class: e.generationFound ? "ok" : "bad" }, e.generationFound ? "compose ✓" : "compose not found"),
     h("div", { class: "muted", title: e.generation }, e.generation.replace(/^\/(Users|home)\/[^/]+/, "~")),
     h("div", { class: e.surgeInstalled ? "ok" : "bad" }, e.surgeInstalled ? `Surge XT ✓ · ${e.options.patches.length} patches` : "Surge XT not found: renders will fail"),
+    ...(e.programErrors || []).map((err) => h("div", { class: "bad", title: err }, `skipped invalid program: ${err}`)),
   );
 }
 
