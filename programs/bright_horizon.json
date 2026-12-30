@@ -106,6 +106,16 @@
         "fromRatio": 0.08,
         "toRatio": 0.92
       }
+    },
+    "bell_lo": {
+      "kind": "interval",
+      "asset": "synth:bell:740.0",
+      "everySec": 41,
+      "gain": 0.1,
+      "activeWhen": {
+        "fromRatio": 0.2,
+        "toRatio": 0.92
+      }
     }
   },
   "arp": {
@@ -122,7 +132,7 @@
       78
     ],
     "gate": 0.5,
-    "rest": 0.12,
+    "rest": 0.07,
     "filter": [
       1200.0,
       6000.0,

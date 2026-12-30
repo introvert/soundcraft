@@ -236,8 +236,8 @@ P = [
          "Clear D-major chords, a gently rolling pluck pattern and a bell on the horizon: uplifting, never busy.",
          ["bright", "clear", "focus", "uplifting"], D, CH["bright_horizon"], F + "Harmonic Sweep", F + "Ghost Pad", "fit",
          lp=11000, reverb=(4.0, 0.3),
-         arp=soft_arp(DIAM, 76, [69, 71, 73, 74, 76, 78], div=4, rest=0.12, gate=0.5, gain=0.6, filt=(1200.0, 6000.0, 0.15), echo=(1.5, 0.35, 0.3)),
-         events={"bell": E_("bright_horizon", "bell", 84, 96, 61, 0.12)}),
+         arp=soft_arp(DIAM, 76, [69, 71, 73, 74, 76, 78], div=4, rest=0.07, gate=0.5, gain=0.6, filt=(1200.0, 6000.0, 0.15), echo=(1.5, 0.35, 0.3)),
+         events={"bell": E_("bright_horizon", "bell", 84, 96, 61, 0.12), "bell_lo": E_("bright_horizon", "bell", 74, 86, 41, 0.1, 0, 0.2)}),
 ]
 
 # ── batch 2: more meditate / sleep / focus / nature ──────────────────────────
@@ -301,13 +301,15 @@ P += [
          ["piano", "steady", "focus", "warm"], C, CH["clear_stream"], P3 + "Cybersoda/Pads/Utopia ", F + "Ghost Pad",
          {"surge": F + "Distant", "tones": fit(CH["clear_stream"], 64, 86)}, ahp=1200,
          lp=9000, reverb=(3.8, 0.3),
-         arp=soft_arp(SUIT, 70, [64, 67, 69, 72, 74, 76], div=4, rest=0.15, gate=0.7, gain=0.65)),
+         arp=soft_arp(SUIT, 70, [64, 67, 69, 72, 74, 76], div=4, rest=0.08, gate=0.7, gain=0.65),
+         events={"bell": E_("clear_stream", "bell", 79, 91, 47, 0.12), "bell_hi": E_("clear_stream", "bell", 84, 96, 73, 0.08, 0, 0.3)}),
     prog("steady_glow", "Steady Glow", "focus", "203C50",
          "Soft plucks keeping an even, quiet pulse over open A-major harmony.",
          ["plucks", "steady", "focus", "clear"], A, CH["steady_glow"], F + "Pad 3", F + "Ghost Pad",
          {"surge": F + "Distant", "tones": fit(CH["steady_glow"], 64, 86)}, ahp=1200,
          lp=10000, reverb=(3.8, 0.3),
-         arp=soft_arp(LIGHT, 64, [64, 66, 69, 71, 73, 76], div=4, rest=0.12, gate=0.7, gain=0.62)),
+         arp=soft_arp(LIGHT, 64, [64, 66, 69, 71, 73, 76], div=4, rest=0.07, gate=0.7, gain=0.62),
+         events={"bell": E_("steady_glow", "bell", 81, 93, 53, 0.12), "bell_hi": E_("steady_glow", "bell", 86, 98, 79, 0.08, 0, 0.3)}),
     prog("dawn_chorus", "Dawn Chorus", "nature", "40482A",
          "Morning in F major: little high plucks calling back and forth like birds, and bells catching first light.",
          ["morning", "birdsong", "bright", "playful"], Fp, CH["dawn_chorus"], F + "Pad 3", F + "Ghost Pad", "fit",
