@@ -20,7 +20,7 @@
     {
       "notes": [
         38,
-        45,
+        50,
         54,
         57,
         64
@@ -47,7 +47,7 @@
     {
       "notes": [
         38,
-        45,
+        50,
         54,
         57,
         61,
@@ -64,7 +64,8 @@
         52,
         59,
         64,
-        66
+        66,
+        71
       ],
       "top": [
         64,
@@ -73,8 +74,8 @@
     }
   ],
   "instruments": {
-    "body": "patches_factory/Pads/Pad 5",
-    "halo": "patches_factory/Pads/Super"
+    "body": "patches_factory/Pads/Harmonic Sweep",
+    "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
     "surge": "patches_factory/Pads/Distant",

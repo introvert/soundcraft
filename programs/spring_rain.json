@@ -20,7 +20,7 @@
     {
       "notes": [
         40,
-        47,
+        52,
         56,
         59,
         63,
@@ -37,7 +37,8 @@
         52,
         61,
         64,
-        68
+        68,
+        71
       ],
       "top": [
         68,
@@ -47,7 +48,7 @@
     {
       "notes": [
         40,
-        47,
+        52,
         56,
         59,
         61,
@@ -61,9 +62,10 @@
     {
       "notes": [
         35,
-        42,
+        47,
         61,
-        66
+        66,
+        73
       ],
       "top": [
         66,
@@ -73,7 +75,7 @@
   ],
   "instruments": {
     "body": "patches_factory/Pads/Pad 3",
-    "halo": "patches_factory/Pads/Distant"
+    "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
     "surge": "patches_factory/Pads/Distant",

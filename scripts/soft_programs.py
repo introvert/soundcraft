@@ -27,22 +27,29 @@ MAJ7, LYD, SUS2, SUS69 = [0, 4, 7, 11], [0, 4, 7, 11, 18], [0, 2, 7, 14], [0, 2,
 
 
 def chord(bass_pc, iv, top, root_pc=None):
-    """Spread voicing: bass (36–47), its fifth, chord tones placed 52–67 ascending."""
+    """Spread voicing: bass (36–45), its octave (low) or fifth, chord tones above, ascending."""
     root_pc = bass_pc if root_pc is None else root_pc
     bass = 36 + (bass_pc % 12)
     if bass > 45:
         bass -= 12
-    notes = [bass, bass + 7] if bass_pc == root_pc else [bass, 36 + root_pc % 12 + 12]
+    # Under G2 a bass and its fifth crowd their overtones into one critical band and
+    # beat (measured as roughness): double the bass at the octave there instead.
+    if bass_pc == root_pc:
+        notes = [bass, bass + (12 if bass < 43 else 7)]
+    else:
+        notes = [bass, bass + ((root_pc - bass_pc) % 12 or 12)]
     pcs = [(root_pc + i) % 12 for i in iv]
     last = max(notes[-1] + 1, 52) - 1
     for pc in pcs[1:] if bass_pc == root_pc else pcs:
         n = last + 1
         while n % 12 != pc:
             n += 1
-        if n > 69:
+        if n < 60 and n - last < 3:   # no seconds below middle C: move the tone up an octave
+            n += 12
+        if n > 74 or n in notes:
             continue
         notes.append(n)
-        last = n
+        last = max(last, n) if n - 12 > last else n
     notes = sorted(set(notes))
     return {"notes": notes, "top": top}
 
@@ -158,25 +165,25 @@ P = [
          events={"bowl_lo": E_("honey_light", "bowl", 48, 60, 61, 0.3), "bowl_mid": E_("honey_light", "bowl", 60, 72, 89, 0.24, 1)}),
     prog("cloud_drift", "Cloud Drift", "sleep", "2A3550",
          "Weightless D-major pads with a slow singing bowl beneath, soft at every edge.",
-         ["clouds", "floating", "soft", "sleep"], D, CH["cloud_drift"], F + "Pad 4", F + "Distant", "fit",
+         ["clouds", "floating", "soft", "sleep"], D, CH["cloud_drift"], P3 + "Cybersoda/Pads/Origin", F + "Ghost Pad", "fit",
          lp=6500, breath=5, reverb=(6.5, 0.4), sing=[(pick("cloud_drift", 48, 60), 6.0, 30.0, 0.7)],
          events={"bowl": E_("cloud_drift", "bowl", 48, 60, 113, 0.2, 0, 0.05, 0.6)}),
     prog("meadow_breeze", "Meadow Breeze", "nature", "34502A",
          "Open A-major fields, glinting plucks drifting by and a bell now and then on the breeze.",
-         ["meadow", "open", "bright", "sparkle"], A, CH["meadow_breeze"], F + "Pad 5", F + "Bright", "fit",
+         ["meadow", "open", "bright", "sparkle"], A, CH["meadow_breeze"], F + "Pad 3", F + "Ghost Pad", "fit",
          lp=11000, ahp=2200,
          arp=soft_arp(DIAM, 66, [69, 71, 73, 76, 78, 81], div=4, rest=0.25, gate=0.5, gain=0.55, filt=(1200.0, 6000.0, 0.15), echo=(1.5, 0.35, 0.3)),
          events={"bell": E_("meadow_breeze", "bell", 84, 96, 47, 0.12)}),
     prog("golden_hour", "Golden Hour", "calm", "553A20",
          "The long warm light of late afternoon: wide E-flat chords, a lazy electric piano, one low bowl.",
          ["sunset", "warm", "piano", "glow"], Eb, CH["golden_hour"],
-         P3 + "Jacky Ligon/Pads/Open Spaces", F + "Ghost Pad", P3 + "Cybersoda/Pads/Sparkle Mountain",
+         P3 + "Cybersoda/Pads/Origin", F + "Ghost Pad", P3 + "Cybersoda/Pads/Sparkle Mountain",
          lp=10000, ahp=1800, reverb=(5.0, 0.36),
          arp=soft_arp(SUIT, 66, [63, 67, 70, 72, 74, 75]),
          events={"bowl": E_("golden_hour", "bowl", 48, 60, 79, 0.26)}),
     prog("gentle_tide", "Gentle Tide", "sleep", "1E3A4A",
          "Soft C-major swells rolling in and out, with a bowl's hum rising under each wave.",
-         ["ocean", "swells", "soft", "sleep"], C, CH["gentle_tide"], F + "MKS-70 Warm Pad", F + "Ghost Pad", "fit",
+         ["ocean", "swells", "soft", "sleep"], C, CH["gentle_tide"], F + "Still", F + "Ghost Pad", "fit",
          lp=6000, breath=6, reverb=(6.0, 0.38), sing=[(pick("gentle_tide", 48, 60), 5.0, 28.0, 0.7)],
          events={"bowl": E_("gentle_tide", "bowl", 52, 64, 97, 0.2, 0, 0.05, 0.6)}),
     prog("lantern_glow", "Lantern Glow", "calm", "40301C",
@@ -187,7 +194,7 @@ P = [
          events={"bell": E_("lantern_glow", "bell", 79, 91, 59, 0.12)}),
     prog("spring_rain", "Spring Rain", "calm", "2E4A40",
          "Notes falling like light spring rain over fresh E-major chords, with bright bell drops.",
-         ["fresh", "plucks", "soft", "spring"], E, CH["spring_rain"], F + "Pad 3", F + "Distant", "fit",
+         ["fresh", "plucks", "soft", "spring"], E, CH["spring_rain"], F + "Pad 3", F + "Ghost Pad", "fit",
          lp=9000, reverb=(4.5, 0.34),
          arp=soft_arp(LIGHT, 56, [64, 66, 68, 71, 73, 76], rest=0.12, gate=0.9, filt=(700.0, 3000.0, 0.2), echo=(1.0, 0.3, 0.25)),
          events={"drop_a": E_("spring_rain", "bell", 84, 96, 37, 0.1), "drop_b": E_("spring_rain", "bell", 84, 100, 61, 0.09, 1)}),
@@ -200,7 +207,7 @@ P = [
          events={"bell_a": E_("silk_sky", "bell", 84, 96, 41, 0.11), "bell_b": E_("silk_sky", "bell", 84, 100, 83, 0.1, 1)}),
     prog("warm_blanket", "Warm Blanket", "sleep", "3A2A24",
          "A low, soft F pedal under slowly changing chords and a humming bowl, wrapped and safe.",
-         ["sleep", "warm", "cosy", "low"], Fp, CH["warm_blanket"], F + "MKS-70 Warm Pad", F + "Ghost Pad", "fit",
+         ["sleep", "warm", "cosy", "low"], Fp, CH["warm_blanket"], P3 + "Cybersoda/Pads/Utopia ", F + "Ghost Pad", "fit",
          lp=5500, breath=6, reverb=(6.0, 0.38), sing=[(pick("warm_blanket", 48, 60), 4.0, 30.0, 0.65)]),
     prog("petal_float", "Petal Float", "meditate", "4A2E44",
          "Soft wordless voices in A major and three tuned bowls taking turns, unhurried.",
@@ -211,13 +218,13 @@ P = [
                  "bowl_high": E_("petal_float", "bowl", 57, 69, 131, 0.22, 0, 0.12, 0.9)}),
     prog("sunlit_garden", "Sunlit Garden", "nature", "3C4E24",
          "Bright C-major chords, plucked notes skipping like birdsong and little bells among the leaves.",
-         ["garden", "bright", "playful", "plucks"], C, CH["sunlit_garden"], F + "Pad 3", F + "Bright", "fit",
+         ["garden", "bright", "playful", "plucks"], C, CH["sunlit_garden"], F + "Pad 3", F + "Ghost Pad", "fit",
          lp=11000, ahp=2200,
          arp=soft_arp(DIAM, 72, [72, 74, 76, 79, 81, 84], div=4, rest=0.25, gate=0.45, gain=0.55, filt=(1500.0, 7000.0, 0.15), echo=(0.75, 0.3, 0.25)),
          events={"bell_a": E_("sunlit_garden", "bell", 84, 96, 43, 0.11), "bell_b": E_("sunlit_garden", "bell", 84, 100, 67, 0.1, 1)}),
     prog("cotton_dreams", "Cotton Dreams", "sleep", "30284A",
          "Feather-soft E-flat pads under a planetarium sky, a bowl humming low, drifting toward sleep.",
-         ["dreamy", "soft", "sleep", "night"], Eb, CH["cotton_dreams"], P3 + "Cybersoda/Pads/Utopia ", F + "Distant",
+         ["dreamy", "soft", "sleep", "night"], Eb, CH["cotton_dreams"], P3 + "Cybersoda/Pads/Utopia ", P3 + "Cybersoda/Pads/Origin",
          P3 + "Jacky Ligon/Pads/Planetarium", lp=6500, breath=5, reverb=(7.0, 0.42),
          sing=[(pick("cotton_dreams", 48, 60), 5.0, 30.0, 0.65)]),
     prog("easy_breath", "Easy Breath", "meditate", "2C4440",
@@ -227,7 +234,7 @@ P = [
          events={"bowl_low": E_("easy_breath", "bowl", 43, 55, 61, 0.34, 0, 0.03), "bowl_mid": E_("easy_breath", "bowl", 50, 62, 89, 0.26, 0, 0.08)}),
     prog("bright_horizon", "Bright Horizon", "focus", "1E3E58",
          "Clear D-major chords, a gently rolling pluck pattern and a bell on the horizon: uplifting, never busy.",
-         ["bright", "clear", "focus", "uplifting"], D, CH["bright_horizon"], F + "Pad 5", F + "Super", "fit",
+         ["bright", "clear", "focus", "uplifting"], D, CH["bright_horizon"], F + "Harmonic Sweep", F + "Ghost Pad", "fit",
          lp=11000, reverb=(4.0, 0.3),
          arp=soft_arp(DIAM, 76, [69, 71, 73, 74, 76, 78], div=4, rest=0.12, gate=0.5, gain=0.6, filt=(1200.0, 6000.0, 0.15), echo=(1.5, 0.35, 0.3)),
          events={"bell": E_("bright_horizon", "bell", 84, 96, 61, 0.12)}),
@@ -244,7 +251,7 @@ CH.update({
     "starlit_slumber": [chord(B, ADD9, [66, 63]), chord(E, MAJ7, [66, 68]), chord(B, SIX9, [63, 66]), chord(Gb, SUS2, [66, 61])],
     "soft_harbor": [chord(G, MAJ7, [62, 66]), chord(C, ADD9, [64, 67]), chord(G, ADD9, [62, 67]), chord(D, SUS2, [64, 69])],
     "clear_stream": [chord(C, ADD9, [67, 69]), chord(A, [0, 3, 7, 10, 14], [67, 64]), chord(Fp, MAJ9, [69, 67]), chord(G, SUS69, [67, 69])],
-    "steady_light": [chord(A, ADD9, [69, 71]), chord(D, MAJ9, [69, 66]), chord(A, SIX9, [66, 69]), chord(E, SUS2, [66, 68])],
+    "steady_glow": [chord(A, ADD9, [69, 71]), chord(D, MAJ9, [69, 66]), chord(A, SIX9, [66, 69]), chord(E, SUS2, [66, 68])],
     "dawn_chorus": [chord(Fp, SIX9, [69, 72]), chord(Bb, ADD9, [69, 70]), chord(Fp, MAJ9, [67, 69]), chord(C, SUS2, [67, 72])],
     "sea_glass": [chord(E, MAJ9, [66, 68]), chord(A, MAJ9, [68, 66]), chord(E, ADD9, [66, 71]), chord(B, SUS2, [66, 68])],
 })
@@ -264,7 +271,7 @@ P += [
          events={"bowl": E_("lotus_bloom", "bowl", 48, 60, 83, 0.28, 0, 0.05)}),
     prog("still_mind", "Still Mind", "meditate", "2A3A3A",
          "A plain, open D-major bed and a low bowl every minute or so: nothing to follow, nothing to fix.",
-         ["simple", "bowls", "open", "stillness"], D, CH["still_mind"], F + "Pad 4", F + "Ghost Pad", F + "Ghost Pad",
+         ["simple", "bowls", "open", "stillness"], D, CH["still_mind"], F + "Still", F + "Ghost Pad", F + "Ghost Pad",
          lp=7500, breath=5, reverb=(6.0, 0.4), drone=0.55,
          events={"bowl": E_("still_mind", "bowl", 38, 50, 67, 0.34, 0, 0.03)}),
     prog("heart_space", "Heart Space", "meditate", "4A2C34",
@@ -274,42 +281,42 @@ P += [
          events={"bell": E_("heart_space", "bell", 77, 89, 97, 0.1, 0, 0.1, 0.9)}),
     prog("moon_cradle", "Moon Cradle", "sleep", "222644",
          "Low A-flat pads rocking slowly between two chords' worth of warmth, a bowl humming under them.",
-         ["sleep", "lullaby", "warm", "low"], Ab, CH["moon_cradle"], F + "MKS-70 Warm Pad", F + "Distant", "fit",
+         ["sleep", "lullaby", "warm", "low"], Ab, CH["moon_cradle"], P3 + "Cybersoda/Pads/Utopia ", P3 + "Cybersoda/Pads/Origin", "fit",
          lp=5500, breath=6, reverb=(7.0, 0.42), sing=[(pick("moon_cradle", 44, 56), 5.0, 30.0, 0.6)]),
     prog("velvet_night", "Velvet Night", "sleep", "1E1C38",
          "Dark-blue but gentle E-major pads, rounded and low, that never ask for attention.",
-         ["sleep", "night", "soft", "low"], E, CH["velvet_night"], F + "Pad 4", F + "Ghost Pad", F + "Ghost Pad",
+         ["sleep", "night", "soft", "low"], E, CH["velvet_night"], F + "Still", F + "Ghost Pad", F + "Ghost Pad",
          lp=5000, breath=6, reverb=(7.0, 0.42)),
     prog("starlit_slumber", "Starlit Slumber", "sleep", "1A2040",
          "B-major warmth under a faint planetarium glow, slowly dimming toward sleep.",
-         ["sleep", "stars", "dreamy", "soft"], B, CH["starlit_slumber"], P3 + "Cybersoda/Pads/Utopia ", F + "Distant",
+         ["sleep", "stars", "dreamy", "soft"], B, CH["starlit_slumber"], P3 + "Cybersoda/Pads/Utopia ", F + "Ghost Pad",
          {"surge": F + "Distant", "tones": fit(CH["starlit_slumber"], 66, 86)}, ahp=1200, lp=6000, breath=5, reverb=(7.0, 0.42),
          events={"bowl": E_("starlit_slumber", "bowl", 47, 59, 127, 0.18, 0, 0.05, 0.5)}),
     prog("soft_harbor", "Soft Harbor", "sleep", "1C3040",
          "A safe, still G-major harbour at night: slow swells and a bowl's hum, nothing more.",
-         ["sleep", "safe", "still", "warm"], G, CH["soft_harbor"], F + "MKS-70 Warm Pad", F + "Ghost Pad", "fit",
+         ["sleep", "safe", "still", "warm"], G, CH["soft_harbor"], P3 + "Cybersoda/Pads/Origin", F + "Ghost Pad", "fit",
          lp=5500, breath=6, reverb=(6.5, 0.4), sing=[(pick("soft_harbor", 43, 55), 4.0, 30.0, 0.6)]),
     prog("clear_stream", "Clear Stream", "focus", "1C3A4C",
          "An unhurried electric piano flowing over C-major chords: steady, warm and easy to work beside.",
-         ["piano", "steady", "focus", "warm"], C, CH["clear_stream"], P3 + "Cybersoda/Pads/Utopia ", F + "Super",
+         ["piano", "steady", "focus", "warm"], C, CH["clear_stream"], P3 + "Cybersoda/Pads/Utopia ", F + "Ghost Pad",
          {"surge": F + "Distant", "tones": fit(CH["clear_stream"], 64, 86)}, ahp=1200,
          lp=9000, reverb=(3.8, 0.3),
          arp=soft_arp(SUIT, 70, [64, 67, 69, 72, 74, 76], div=4, rest=0.15, gate=0.7, gain=0.65)),
-    prog("steady_light", "Steady Light", "focus", "203C50",
+    prog("steady_glow", "Steady Glow", "focus", "203C50",
          "Soft plucks keeping an even, quiet pulse over open A-major harmony.",
-         ["plucks", "steady", "focus", "clear"], A, CH["steady_light"], F + "Pad 5", F + "Ghost Pad",
-         {"surge": P3 + "Jacky Ligon/Pads/Planetarium", "tones": fit(CH["steady_light"], 64, 86)}, ahp=1200,
+         ["plucks", "steady", "focus", "clear"], A, CH["steady_glow"], F + "Pad 3", F + "Ghost Pad",
+         {"surge": F + "Distant", "tones": fit(CH["steady_glow"], 64, 86)}, ahp=1200,
          lp=10000, reverb=(3.8, 0.3),
          arp=soft_arp(LIGHT, 64, [64, 66, 69, 71, 73, 76], div=4, rest=0.12, gate=0.7, gain=0.62)),
     prog("dawn_chorus", "Dawn Chorus", "nature", "40482A",
          "Morning in F major: little high plucks calling back and forth like birds, and bells catching first light.",
-         ["morning", "birdsong", "bright", "playful"], Fp, CH["dawn_chorus"], F + "Pad 3", F + "Bright", "fit",
+         ["morning", "birdsong", "bright", "playful"], Fp, CH["dawn_chorus"], F + "Pad 3", F + "Ghost Pad", "fit",
          lp=11000, ahp=2200,
          arp=soft_arp(DIAM, 84, [77, 79, 81, 84, 86, 89], div=4, rest=0.35, gate=0.4, gain=0.52, filt=(2000.0, 9000.0, 0.15), echo=(0.75, 0.3, 0.25)),
          events={"bell_a": E_("dawn_chorus", "bell", 84, 96, 39, 0.1), "bell_b": E_("dawn_chorus", "bell", 84, 100, 59, 0.09, 1)}),
     prog("sea_glass", "Sea Glass", "calm", "2A4A4A",
          "Smooth E-major colours turned over and over, with glassy bells and slow sparkling plucks.",
-         ["glass", "sparkle", "calm", "bright"], E, CH["sea_glass"], P3 + "Jacky Ligon/Pads/Open Spaces", F + "Ghost Pad", "fit",
+         ["glass", "sparkle", "calm", "bright"], E, CH["sea_glass"], F + "Harmonic Sweep", F + "Ghost Pad", "fit",
          lp=10000, ahp=2000, reverb=(5.0, 0.36),
          arp=soft_arp(DIAM, 60, [68, 71, 73, 76, 78, 80], rest=0.3, gate=0.6, gain=0.45, filt=(1500.0, 7000.0, 0.15), echo=(1.5, 0.3, 0.28)),
          events={"bell": E_("sea_glass", "bell", 84, 96, 53, 0.1)}),

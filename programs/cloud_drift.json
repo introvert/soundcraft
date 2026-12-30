@@ -20,7 +20,7 @@
     {
       "notes": [
         38,
-        45,
+        50,
         54,
         57,
         61,
@@ -48,11 +48,10 @@
     {
       "notes": [
         38,
-        45,
+        50,
         54,
         57,
-        59,
-        64
+        71
       ],
       "top": [
         64,
@@ -64,7 +63,8 @@
         45,
         52,
         59,
-        64
+        64,
+        71
       ],
       "top": [
         64,
@@ -73,18 +73,18 @@
     }
   ],
   "instruments": {
-    "body": "patches_factory/Pads/Pad 4",
-    "halo": "patches_factory/Pads/Distant"
+    "body": "patches_3rdparty/Cybersoda/Pads/Origin",
+    "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
     "surge": "patches_factory/Pads/Distant",
     "tones": [
       74,
-      76,
       78,
       81,
       83,
-      86
+      86,
+      90
     ]
   },
   "bands": {

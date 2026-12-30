@@ -20,7 +20,7 @@
     {
       "notes": [
         41,
-        48,
+        53,
         57,
         60,
         64
@@ -33,9 +33,11 @@
     {
       "notes": [
         41,
+        46,
         58,
         62,
-        65
+        65,
+        72
       ],
       "top": [
         65,
@@ -45,7 +47,7 @@
     {
       "notes": [
         41,
-        48,
+        53,
         57,
         60,
         67
@@ -62,7 +64,8 @@
         60,
         62,
         67,
-        69
+        69,
+        74
       ],
       "top": [
         64,
@@ -71,7 +74,7 @@
     }
   ],
   "instruments": {
-    "body": "patches_factory/Pads/MKS-70 Warm Pad",
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {

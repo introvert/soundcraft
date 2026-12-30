@@ -1,8 +1,8 @@
 {
   "format": "soundcraft.soundscape",
   "version": 1,
-  "slug": "steady_light",
-  "name": "Steady Light",
+  "slug": "steady_glow",
+  "name": "Steady Glow",
   "category": "focus",
   "color": "203C50",
   "description": "Soft plucks keeping an even, quiet pulse over open A-major harmony.",
@@ -22,7 +22,8 @@
         45,
         52,
         61,
-        64
+        64,
+        71
       ],
       "top": [
         69,
@@ -32,7 +33,7 @@
     {
       "notes": [
         38,
-        45,
+        50,
         54,
         57,
         61,
@@ -49,7 +50,8 @@
         52,
         61,
         64,
-        66
+        66,
+        71
       ],
       "top": [
         66,
@@ -59,10 +61,9 @@
     {
       "notes": [
         40,
-        47,
-        54,
-        59,
-        66
+        52,
+        66,
+        71
       ],
       "top": [
         66,
@@ -71,18 +72,18 @@
     }
   ],
   "instruments": {
-    "body": "patches_factory/Pads/Pad 5",
+    "body": "patches_factory/Pads/Pad 3",
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
-    "surge": "patches_3rdparty/Jacky Ligon/Pads/Planetarium",
+    "surge": "patches_factory/Pads/Distant",
     "tones": [
       64,
       66,
       69,
+      71,
       73,
-      76,
-      78
+      76
     ]
   },
   "bands": {

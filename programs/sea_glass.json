@@ -20,7 +20,7 @@
     {
       "notes": [
         40,
-        47,
+        52,
         56,
         59,
         63,
@@ -37,7 +37,8 @@
         52,
         61,
         64,
-        68
+        68,
+        71
       ],
       "top": [
         68,
@@ -47,7 +48,7 @@
     {
       "notes": [
         40,
-        47,
+        52,
         56,
         59,
         66
@@ -60,9 +61,10 @@
     {
       "notes": [
         35,
-        42,
+        47,
         61,
-        66
+        66,
+        73
       ],
       "top": [
         66,
@@ -71,7 +73,7 @@
     }
   ],
   "instruments": {
-    "body": "patches_3rdparty/Jacky Ligon/Pads/Open Spaces",
+    "body": "patches_factory/Pads/Harmonic Sweep",
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {

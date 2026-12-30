@@ -20,11 +20,11 @@
     {
       "notes": [
         36,
-        43,
-        52,
-        55,
-        59,
-        62
+        48,
+        64,
+        67,
+        71,
+        74
       ],
       "top": [
         67,
@@ -34,7 +34,7 @@
     {
       "notes": [
         41,
-        48,
+        53,
         57,
         60,
         64
@@ -47,10 +47,10 @@
     {
       "notes": [
         36,
-        43,
-        52,
-        55,
-        62
+        48,
+        64,
+        67,
+        74
       ],
       "top": [
         62,
@@ -73,7 +73,7 @@
     }
   ],
   "instruments": {
-    "body": "patches_factory/Pads/MKS-70 Warm Pad",
+    "body": "patches_factory/Pads/Still",
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {

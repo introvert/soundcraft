@@ -20,7 +20,7 @@
     {
       "notes": [
         39,
-        46,
+        51,
         55,
         58,
         62,
@@ -37,7 +37,8 @@
         51,
         60,
         63,
-        67
+        67,
+        70
       ],
       "top": [
         67,
@@ -47,7 +48,7 @@
     {
       "notes": [
         39,
-        46,
+        51,
         55,
         58,
         65
@@ -60,10 +61,11 @@
     {
       "notes": [
         34,
-        41,
+        46,
         60,
         65,
-        67
+        67,
+        72
       ],
       "top": [
         65,
@@ -72,18 +74,15 @@
     }
   ],
   "instruments": {
-    "body": "patches_3rdparty/Jacky Ligon/Pads/Open Spaces",
+    "body": "patches_3rdparty/Cybersoda/Pads/Origin",
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
     "surge": "patches_3rdparty/Cybersoda/Pads/Sparkle Mountain",
     "tones": [
-      75,
-      77,
       79,
       82,
-      87,
-      89
+      91
     ]
   },
   "bands": {
@@ -100,7 +99,7 @@
   "events": {
     "bowl": {
       "kind": "interval",
-      "asset": "synth:bowl:155.6",
+      "asset": "synth:bowl:196.0",
       "everySec": 79,
       "gain": 0.26,
       "activeWhen": {

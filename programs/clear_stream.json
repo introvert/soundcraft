@@ -20,10 +20,10 @@
     {
       "notes": [
         36,
-        43,
-        52,
-        55,
-        62
+        48,
+        64,
+        67,
+        74
       ],
       "top": [
         67,
@@ -36,7 +36,8 @@
         52,
         60,
         64,
-        67
+        67,
+        71
       ],
       "top": [
         67,
@@ -46,7 +47,7 @@
     {
       "notes": [
         41,
-        48,
+        53,
         57,
         60,
         64,
@@ -74,7 +75,7 @@
   ],
   "instruments": {
     "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
-    "halo": "patches_factory/Pads/Super"
+    "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
     "surge": "patches_factory/Pads/Distant",

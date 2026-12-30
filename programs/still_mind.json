@@ -20,11 +20,10 @@
     {
       "notes": [
         38,
-        45,
+        50,
         54,
         57,
-        59,
-        64
+        71
       ],
       "top": [
         64,
@@ -48,7 +47,7 @@
     {
       "notes": [
         38,
-        45,
+        50,
         54,
         57,
         64
@@ -63,7 +62,8 @@
         45,
         52,
         59,
-        64
+        64,
+        71
       ],
       "top": [
         64,
@@ -72,18 +72,18 @@
     }
   ],
   "instruments": {
-    "body": "patches_factory/Pads/Pad 4",
+    "body": "patches_factory/Pads/Still",
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
     "surge": "patches_factory/Pads/Ghost Pad",
     "tones": [
       74,
-      76,
       78,
       81,
       83,
-      86
+      86,
+      90
     ]
   },
   "bands": {

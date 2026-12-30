@@ -33,10 +33,10 @@
     {
       "notes": [
         36,
-        43,
-        52,
-        55,
-        62
+        48,
+        64,
+        67,
+        74
       ],
       "top": [
         64,
@@ -59,10 +59,9 @@
     {
       "notes": [
         38,
-        45,
-        52,
-        57,
-        64
+        50,
+        64,
+        69
       ],
       "top": [
         64,
@@ -71,7 +70,7 @@
     }
   ],
   "instruments": {
-    "body": "patches_factory/Pads/MKS-70 Warm Pad",
+    "body": "patches_3rdparty/Cybersoda/Pads/Origin",
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
