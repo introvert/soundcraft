@@ -1,0 +1,150 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "spring_rain",
+  "name": "Spring Rain",
+  "category": "calm",
+  "color": "2E4A40",
+  "description": "Notes falling like light spring rain over fresh E-major chords, with bright bell drops.",
+  "tags": [
+    "fresh",
+    "plucks",
+    "soft",
+    "spring"
+  ],
+  "key": {
+    "tonic": 4,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        40,
+        47,
+        56,
+        59,
+        63,
+        66
+      ],
+      "top": [
+        68,
+        71
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        68
+      ],
+      "top": [
+        68,
+        69
+      ]
+    },
+    {
+      "notes": [
+        40,
+        47,
+        56,
+        59,
+        61,
+        66
+      ],
+      "top": [
+        66,
+        68
+      ]
+    },
+    {
+      "notes": [
+        35,
+        42,
+        61,
+        66
+      ],
+      "top": [
+        66,
+        68
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Pad 3",
+    "halo": "patches_factory/Pads/Distant"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      73,
+      76,
+      78,
+      80,
+      83,
+      85
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 9000,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 4.5,
+    "wet": 0.34
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "drop_a": {
+      "kind": "interval",
+      "asset": "synth:bell:1108.7",
+      "everySec": 37,
+      "gain": 0.1,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "drop_b": {
+      "kind": "interval",
+      "asset": "synth:bell:1318.5",
+      "everySec": 61,
+      "gain": 0.09,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Plucks/Light 1",
+    "bpm": 56,
+    "division": 2,
+    "bars": 8,
+    "tones": [
+      64,
+      66,
+      68,
+      71,
+      73,
+      76
+    ],
+    "gate": 0.9,
+    "rest": 0.12,
+    "filter": [
+      700.0,
+      3000.0,
+      0.2
+    ],
+    "echo": [
+      1.0,
+      0.3,
+      0.25
+    ],
+    "gain": 0.55
+  },
+  "packVersion": "1.0.0"
+}

@@ -1,0 +1,122 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "warm_blanket",
+  "name": "Warm Blanket",
+  "category": "sleep",
+  "color": "3A2A24",
+  "description": "A low, soft F pedal under slowly changing chords and a humming bowl, wrapped and safe.",
+  "tags": [
+    "sleep",
+    "warm",
+    "cosy",
+    "low"
+  ],
+  "key": {
+    "tonic": 5,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        41,
+        48,
+        57,
+        60,
+        64
+      ],
+      "top": [
+        64,
+        65
+      ]
+    },
+    {
+      "notes": [
+        41,
+        58,
+        62,
+        65
+      ],
+      "top": [
+        65,
+        62
+      ]
+    },
+    {
+      "notes": [
+        41,
+        48,
+        57,
+        60,
+        67
+      ],
+      "top": [
+        64,
+        67
+      ]
+    },
+    {
+      "notes": [
+        41,
+        48,
+        60,
+        62,
+        67,
+        69
+      ],
+      "top": [
+        64,
+        67
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/MKS-70 Warm Pad",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      72,
+      77,
+      84,
+      89
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 5500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 6.0,
+    "wet": 0.38
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          48,
+          4.0,
+          30.0,
+          0.65
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          48,
+          4.0,
+          30.0,
+          0.65
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "petal_float",
+  "name": "Petal Float",
+  "category": "meditate",
+  "color": "4A2E44",
+  "description": "Soft wordless voices in A major and three tuned bowls taking turns, unhurried.",
+  "tags": [
+    "voices",
+    "bowls",
+    "peaceful",
+    "meditate"
+  ],
+  "key": {
+    "tonic": 9,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        68
+      ],
+      "top": [
+        68,
+        69
+      ]
+    },
+    {
+      "notes": [
+        38,
+        45,
+        54,
+        57,
+        61,
+        68
+      ],
+      "top": [
+        68,
+        66
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64
+      ],
+      "top": [
+        64,
+        68
+      ]
+    },
+    {
+      "notes": [
+        40,
+        47,
+        54,
+        59,
+        61,
+        66
+      ],
+      "top": [
+        66,
+        64
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Choir Pad Thing",
+    "halo": "patches_factory/Pads/Ooh"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      73,
+      76,
+      81,
+      85,
+      88
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 9000,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 7.0,
+    "wet": 0.42
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bowl_low": {
+      "kind": "interval",
+      "asset": "synth:bowl:110.0",
+      "everySec": 67,
+      "gain": 0.36,
+      "activeWhen": {
+        "fromRatio": 0.03,
+        "toRatio": 0.92
+      }
+    },
+    "bowl_mid": {
+      "kind": "interval",
+      "asset": "synth:bowl:164.8",
+      "everySec": 97,
+      "gain": 0.28,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "bowl_high": {
+      "kind": "interval",
+      "asset": "synth:bowl:220.0",
+      "everySec": 131,
+      "gain": 0.22,
+      "activeWhen": {
+        "fromRatio": 0.12,
+        "toRatio": 0.9
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0"
+}

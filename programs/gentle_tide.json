@@ -1,0 +1,137 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "gentle_tide",
+  "name": "Gentle Tide",
+  "category": "sleep",
+  "color": "1E3A4A",
+  "description": "Soft C-major swells rolling in and out, with a bowl's hum rising under each wave.",
+  "tags": [
+    "ocean",
+    "swells",
+    "soft",
+    "sleep"
+  ],
+  "key": {
+    "tonic": 0,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        36,
+        43,
+        52,
+        55,
+        59,
+        62
+      ],
+      "top": [
+        67,
+        64
+      ]
+    },
+    {
+      "notes": [
+        41,
+        48,
+        57,
+        60,
+        64
+      ],
+      "top": [
+        65,
+        64
+      ]
+    },
+    {
+      "notes": [
+        36,
+        43,
+        52,
+        55,
+        62
+      ],
+      "top": [
+        62,
+        64
+      ]
+    },
+    {
+      "notes": [
+        43,
+        50,
+        57,
+        62,
+        64,
+        69
+      ],
+      "top": [
+        62,
+        64
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/MKS-70 Warm Pad",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      72,
+      74,
+      76,
+      79,
+      84,
+      86
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 6000,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 6.0,
+    "wet": 0.38
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bowl": {
+      "kind": "interval",
+      "asset": "synth:bowl:164.8",
+      "everySec": 97,
+      "gain": 0.2,
+      "activeWhen": {
+        "fromRatio": 0.05,
+        "toRatio": 0.6
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          48,
+          5.0,
+          28.0,
+          0.7
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          48,
+          5.0,
+          28.0,
+          0.7
+        ]
+      ]
+    }
+  }
+}

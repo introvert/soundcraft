@@ -1,0 +1,146 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "honey_light",
+  "name": "Honey Light",
+  "category": "calm",
+  "color": "4A3418",
+  "description": "Golden F-major chords with singing bowls that bloom and fade, sweet and slow.",
+  "tags": [
+    "warm",
+    "golden",
+    "bowls",
+    "glow"
+  ],
+  "key": {
+    "tonic": 5,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        41,
+        48,
+        57,
+        60,
+        64,
+        67
+      ],
+      "top": [
+        67,
+        69
+      ]
+    },
+    {
+      "notes": [
+        34,
+        41,
+        62,
+        65,
+        69
+      ],
+      "top": [
+        69,
+        67
+      ]
+    },
+    {
+      "notes": [
+        41,
+        48,
+        57,
+        60,
+        67
+      ],
+      "top": [
+        65,
+        67
+      ]
+    },
+    {
+      "notes": [
+        36,
+        43,
+        62,
+        67,
+        69
+      ],
+      "top": [
+        67,
+        69
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      72,
+      77,
+      79,
+      81,
+      84,
+      89
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 9000,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 4.5,
+    "wet": 0.34
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bowl_lo": {
+      "kind": "interval",
+      "asset": "synth:bowl:130.8",
+      "everySec": 61,
+      "gain": 0.3,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "bowl_mid": {
+      "kind": "interval",
+      "asset": "synth:bowl:349.2",
+      "everySec": 89,
+      "gain": 0.24,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          48,
+          3.0,
+          26.0,
+          0.8
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          48,
+          3.0,
+          26.0,
+          0.8
+        ]
+      ]
+    }
+  }
+}
