@@ -1,0 +1,122 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "soft_harbor",
+  "name": "Soft Harbor",
+  "category": "sleep",
+  "color": "1C3040",
+  "description": "A safe, still G-major harbour at night: slow swells and a bowl's hum, nothing more.",
+  "tags": [
+    "sleep",
+    "safe",
+    "still",
+    "warm"
+  ],
+  "key": {
+    "tonic": 7,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        43,
+        50,
+        59,
+        62,
+        66
+      ],
+      "top": [
+        62,
+        66
+      ]
+    },
+    {
+      "notes": [
+        36,
+        43,
+        52,
+        55,
+        62
+      ],
+      "top": [
+        64,
+        67
+      ]
+    },
+    {
+      "notes": [
+        43,
+        50,
+        59,
+        62,
+        69
+      ],
+      "top": [
+        62,
+        67
+      ]
+    },
+    {
+      "notes": [
+        38,
+        45,
+        52,
+        57,
+        64
+      ],
+      "top": [
+        64,
+        69
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/MKS-70 Warm Pad",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      74,
+      79,
+      86,
+      91
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 5500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 6.5,
+    "wet": 0.4
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          43,
+          4.0,
+          30.0,
+          0.6
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          43,
+          4.0,
+          30.0,
+          0.6
+        ]
+      ]
+    }
+  }
+}

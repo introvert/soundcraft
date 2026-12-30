@@ -1,0 +1,135 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "heart_space",
+  "name": "Heart Space",
+  "category": "meditate",
+  "color": "4A2C34",
+  "description": "Tender B-flat chords, a humming bowl and a small bell, for a softer, kinder sit.",
+  "tags": [
+    "warm",
+    "kind",
+    "bowls",
+    "bell"
+  ],
+  "key": {
+    "tonic": 10,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        34,
+        41,
+        62,
+        65
+      ],
+      "top": [
+        65,
+        70
+      ]
+    },
+    {
+      "notes": [
+        39,
+        46,
+        55,
+        58,
+        62,
+        65
+      ],
+      "top": [
+        65,
+        67
+      ]
+    },
+    {
+      "notes": [
+        34,
+        41,
+        62,
+        65,
+        67
+      ],
+      "top": [
+        62,
+        65
+      ]
+    },
+    {
+      "notes": [
+        41,
+        48,
+        55,
+        60,
+        67
+      ],
+      "top": [
+        65,
+        67
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Pad 3",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      74,
+      77,
+      79,
+      82,
+      86,
+      89
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 8500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 6.0,
+    "wet": 0.4
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bell": {
+      "kind": "interval",
+      "asset": "synth:bell:698.5",
+      "everySec": 97,
+      "gain": 0.1,
+      "activeWhen": {
+        "fromRatio": 0.1,
+        "toRatio": 0.9
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          46,
+          4.0,
+          26.0,
+          0.7
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          46,
+          4.0,
+          26.0,
+          0.7
+        ]
+      ]
+    }
+  }
+}

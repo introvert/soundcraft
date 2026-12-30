@@ -63,7 +63,7 @@
         43,
         50,
         62,
-        66,
+        64,
         69
       ],
       "top": [
@@ -77,13 +77,14 @@
     "halo": "patches_factory/Pads/Ghost Pad"
   },
   "air": {
-    "surge": "patches_factory/Pads/Distant",
+    "surge": "patches_factory/Pads/Ghost Pad",
     "tones": [
       74,
+      76,
       79,
       81,
       86,
-      91
+      88
     ]
   },
   "bands": {

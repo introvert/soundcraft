@@ -1,0 +1,149 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "dawn_chorus",
+  "name": "Dawn Chorus",
+  "category": "nature",
+  "color": "40482A",
+  "description": "Morning in F major: little high plucks calling back and forth like birds, and bells catching first light.",
+  "tags": [
+    "morning",
+    "birdsong",
+    "bright",
+    "playful"
+  ],
+  "key": {
+    "tonic": 5,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        41,
+        48,
+        57,
+        60,
+        62,
+        67
+      ],
+      "top": [
+        69,
+        72
+      ]
+    },
+    {
+      "notes": [
+        34,
+        41,
+        62,
+        65
+      ],
+      "top": [
+        69,
+        70
+      ]
+    },
+    {
+      "notes": [
+        41,
+        48,
+        57,
+        60,
+        64,
+        67
+      ],
+      "top": [
+        67,
+        69
+      ]
+    },
+    {
+      "notes": [
+        36,
+        43,
+        62,
+        67
+      ],
+      "top": [
+        67,
+        72
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Pad 3",
+    "halo": "patches_factory/Pads/Bright"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      72,
+      74,
+      77,
+      79,
+      84,
+      86
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 11000,
+    "airHighPassHz": 2200
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 4.5,
+    "wet": 0.34
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bell_a": {
+      "kind": "interval",
+      "asset": "synth:bell:1046.5",
+      "everySec": 39,
+      "gain": 0.1,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "bell_b": {
+      "kind": "interval",
+      "asset": "synth:bell:1174.7",
+      "everySec": 59,
+      "gain": 0.09,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Plucks/Diamonds",
+    "bpm": 84,
+    "division": 4,
+    "bars": 8,
+    "tones": [
+      77,
+      79,
+      81,
+      84,
+      86,
+      89
+    ],
+    "gate": 0.4,
+    "rest": 0.35,
+    "filter": [
+      2000.0,
+      9000.0,
+      0.15
+    ],
+    "echo": [
+      0.75,
+      0.3,
+      0.25
+    ],
+    "gain": 0.52
+  },
+  "packVersion": "1.0.0"
+}

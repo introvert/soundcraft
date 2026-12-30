@@ -122,7 +122,7 @@
   "arp": {
     "patch": "patches_factory/Plucks/Diamonds",
     "bpm": 64,
-    "division": 2,
+    "division": 4,
     "bars": 8,
     "tones": [
       69,
@@ -132,8 +132,8 @@
       76,
       80
     ],
-    "gate": 0.6,
-    "rest": 0.3,
+    "gate": 0.5,
+    "rest": 0.2,
     "filter": [
       1500.0,
       8000.0,
@@ -144,7 +144,7 @@
       0.3,
       0.28
     ],
-    "gain": 0.5
+    "gain": 0.58
   },
   "packVersion": "1.0.0"
 }

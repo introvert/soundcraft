@@ -50,6 +50,7 @@
         48,
         57,
         60,
+        62,
         67
       ],
       "top": [
@@ -79,11 +80,11 @@
     "surge": "patches_factory/Pads/Distant",
     "tones": [
       72,
+      74,
       77,
       79,
       81,
-      84,
-      89
+      84
     ]
   },
   "bands": {
@@ -110,7 +111,7 @@
     },
     "bowl_mid": {
       "kind": "interval",
-      "asset": "synth:bowl:349.2",
+      "asset": "synth:bowl:293.7",
       "everySec": 89,
       "gain": 0.24,
       "activeWhen": {

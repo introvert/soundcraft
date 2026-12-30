@@ -1,0 +1,139 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "sea_glass",
+  "name": "Sea Glass",
+  "category": "calm",
+  "color": "2A4A4A",
+  "description": "Smooth E-major colours turned over and over, with glassy bells and slow sparkling plucks.",
+  "tags": [
+    "glass",
+    "sparkle",
+    "calm",
+    "bright"
+  ],
+  "key": {
+    "tonic": 4,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        40,
+        47,
+        56,
+        59,
+        63,
+        66
+      ],
+      "top": [
+        66,
+        68
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        68
+      ],
+      "top": [
+        68,
+        66
+      ]
+    },
+    {
+      "notes": [
+        40,
+        47,
+        56,
+        59,
+        66
+      ],
+      "top": [
+        66,
+        71
+      ]
+    },
+    {
+      "notes": [
+        35,
+        42,
+        61,
+        66
+      ],
+      "top": [
+        66,
+        68
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Jacky Ligon/Pads/Open Spaces",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      76,
+      78,
+      80,
+      83,
+      88,
+      90
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 10000,
+    "airHighPassHz": 2000
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 5.0,
+    "wet": 0.36
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bell": {
+      "kind": "interval",
+      "asset": "synth:bell:1318.5",
+      "everySec": 53,
+      "gain": 0.1,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Plucks/Diamonds",
+    "bpm": 60,
+    "division": 2,
+    "bars": 8,
+    "tones": [
+      68,
+      71,
+      73,
+      76,
+      78,
+      80
+    ],
+    "gate": 0.6,
+    "rest": 0.3,
+    "filter": [
+      1500.0,
+      7000.0,
+      0.15
+    ],
+    "echo": [
+      1.5,
+      0.3,
+      0.28
+    ],
+    "gain": 0.45
+  },
+  "packVersion": "1.0.0"
+}
