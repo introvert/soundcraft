@@ -97,7 +97,28 @@
   },
   "droneGain": 0.4,
   "texture": null,
-  "events": {},
+  "events": {
+    "bell": {
+      "kind": "interval",
+      "asset": "synth:bell:784.0",
+      "everySec": 47,
+      "gain": 0.12,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "bell_hi": {
+      "kind": "interval",
+      "asset": "synth:bell:1318.5",
+      "everySec": 73,
+      "gain": 0.08,
+      "activeWhen": {
+        "fromRatio": 0.3,
+        "toRatio": 0.92
+      }
+    }
+  },
   "arp": {
     "patch": "patches_factory/Keys/Soft Suitcase",
     "bpm": 70,
@@ -112,7 +133,7 @@
       76
     ],
     "gate": 0.7,
-    "rest": 0.15,
+    "rest": 0.08,
     "filter": [
       700.0,
       3400.0,
