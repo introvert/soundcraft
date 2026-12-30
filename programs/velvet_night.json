@@ -1,0 +1,103 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "velvet_night",
+  "name": "Velvet Night",
+  "category": "sleep",
+  "color": "1E1C38",
+  "description": "Dark-blue but gentle E-major pads, rounded and low, that never ask for attention.",
+  "tags": [
+    "sleep",
+    "night",
+    "soft",
+    "low"
+  ],
+  "key": {
+    "tonic": 4,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        40,
+        52,
+        56,
+        59,
+        66
+      ],
+      "top": [
+        64,
+        66
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        68
+      ],
+      "top": [
+        64,
+        68
+      ]
+    },
+    {
+      "notes": [
+        40,
+        52,
+        56,
+        59,
+        61,
+        66
+      ],
+      "top": [
+        63,
+        64
+      ]
+    },
+    {
+      "notes": [
+        35,
+        47,
+        61,
+        66,
+        73
+      ],
+      "top": [
+        64,
+        66
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Still",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Ghost Pad",
+    "tones": [
+      73,
+      76,
+      78,
+      80,
+      83,
+      85
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 5000,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 7.0,
+    "wet": 0.42
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": null,
+  "packVersion": "1.0.0"
+}

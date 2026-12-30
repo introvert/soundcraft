@@ -1,0 +1,123 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "cotton_dreams",
+  "name": "Cotton Dreams",
+  "category": "sleep",
+  "color": "30284A",
+  "description": "Feather-soft E-flat pads under a planetarium sky, a bowl humming low, drifting toward sleep.",
+  "tags": [
+    "dreamy",
+    "soft",
+    "sleep",
+    "night"
+  ],
+  "key": {
+    "tonic": 3,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        39,
+        51,
+        55,
+        58,
+        62
+      ],
+      "top": [
+        65,
+        67
+      ]
+    },
+    {
+      "notes": [
+        44,
+        51,
+        60,
+        63,
+        70
+      ],
+      "top": [
+        67,
+        70
+      ]
+    },
+    {
+      "notes": [
+        39,
+        51,
+        55,
+        58,
+        62,
+        65
+      ],
+      "top": [
+        65,
+        62
+      ]
+    },
+    {
+      "notes": [
+        34,
+        46,
+        60,
+        65,
+        67,
+        72
+      ],
+      "top": [
+        65,
+        63
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
+    "halo": "patches_3rdparty/Cybersoda/Pads/Origin"
+  },
+  "air": {
+    "surge": "patches_3rdparty/Jacky Ligon/Pads/Planetarium",
+    "tones": [
+      75,
+      82,
+      87
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 6500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 5,
+  "reverb": {
+    "rt60Sec": 7.0,
+    "wet": 0.42
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          51,
+          5.0,
+          30.0,
+          0.65
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          51,
+          5.0,
+          30.0,
+          0.65
+        ]
+      ]
+    }
+  }
+}

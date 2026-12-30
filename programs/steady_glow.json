@@ -1,0 +1,129 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "steady_glow",
+  "name": "Steady Glow",
+  "category": "focus",
+  "color": "203C50",
+  "description": "Soft plucks keeping an even, quiet pulse over open A-major harmony.",
+  "tags": [
+    "plucks",
+    "steady",
+    "focus",
+    "clear"
+  ],
+  "key": {
+    "tonic": 9,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        71
+      ],
+      "top": [
+        69,
+        71
+      ]
+    },
+    {
+      "notes": [
+        38,
+        50,
+        54,
+        57,
+        61,
+        64
+      ],
+      "top": [
+        69,
+        66
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        66,
+        71
+      ],
+      "top": [
+        66,
+        69
+      ]
+    },
+    {
+      "notes": [
+        40,
+        52,
+        66,
+        71
+      ],
+      "top": [
+        66,
+        68
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Pad 3",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      64,
+      66,
+      69,
+      71,
+      73,
+      76
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 10000,
+    "airHighPassHz": 1200
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 3.8,
+    "wet": 0.3
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": {
+    "patch": "patches_factory/Plucks/Light 1",
+    "bpm": 64,
+    "division": 4,
+    "bars": 8,
+    "tones": [
+      64,
+      66,
+      69,
+      71,
+      73,
+      76
+    ],
+    "gate": 0.7,
+    "rest": 0.12,
+    "filter": [
+      700.0,
+      3400.0,
+      0.2
+    ],
+    "echo": [
+      1.0,
+      0.3,
+      0.24
+    ],
+    "gain": 0.62
+  },
+  "packVersion": "1.0.0"
+}

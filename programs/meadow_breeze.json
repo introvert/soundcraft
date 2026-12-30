@@ -1,0 +1,139 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "meadow_breeze",
+  "name": "Meadow Breeze",
+  "category": "nature",
+  "color": "34502A",
+  "description": "Open A-major fields, glinting plucks drifting by and a bell now and then on the breeze.",
+  "tags": [
+    "meadow",
+    "open",
+    "bright",
+    "sparkle"
+  ],
+  "key": {
+    "tonic": 9,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        66,
+        71
+      ],
+      "top": [
+        68,
+        69
+      ]
+    },
+    {
+      "notes": [
+        38,
+        50,
+        54,
+        57,
+        61,
+        64
+      ],
+      "top": [
+        66,
+        69
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        71
+      ],
+      "top": [
+        64,
+        68
+      ]
+    },
+    {
+      "notes": [
+        40,
+        52,
+        66,
+        71,
+        73
+      ],
+      "top": [
+        66,
+        64
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Pad 3",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      73,
+      76,
+      85,
+      88
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 11000,
+    "airHighPassHz": 2200
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 4.5,
+    "wet": 0.34
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bell": {
+      "kind": "interval",
+      "asset": "synth:bell:1108.7",
+      "everySec": 47,
+      "gain": 0.12,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Plucks/Diamonds",
+    "bpm": 66,
+    "division": 4,
+    "bars": 8,
+    "tones": [
+      69,
+      71,
+      73,
+      76,
+      78,
+      81
+    ],
+    "gate": 0.5,
+    "rest": 0.25,
+    "filter": [
+      1200.0,
+      6000.0,
+      0.15
+    ],
+    "echo": [
+      1.5,
+      0.35,
+      0.3
+    ],
+    "gain": 0.55
+  },
+  "packVersion": "1.0.0"
+}

@@ -1,0 +1,113 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "starlit_slumber",
+  "name": "Starlit Slumber",
+  "category": "sleep",
+  "color": "1A2040",
+  "description": "B-major warmth under a faint planetarium glow, slowly dimming toward sleep.",
+  "tags": [
+    "sleep",
+    "stars",
+    "dreamy",
+    "soft"
+  ],
+  "key": {
+    "tonic": 11,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        35,
+        47,
+        63,
+        66,
+        73
+      ],
+      "top": [
+        66,
+        63
+      ]
+    },
+    {
+      "notes": [
+        40,
+        52,
+        56,
+        59,
+        63
+      ],
+      "top": [
+        66,
+        68
+      ]
+    },
+    {
+      "notes": [
+        35,
+        47,
+        63,
+        66,
+        68,
+        73
+      ],
+      "top": [
+        63,
+        66
+      ]
+    },
+    {
+      "notes": [
+        42,
+        54,
+        68,
+        73
+      ],
+      "top": [
+        66,
+        61
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      66,
+      68,
+      71,
+      73,
+      75,
+      78
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 6000,
+    "airHighPassHz": 1200
+  },
+  "breathDb": 5,
+  "reverb": {
+    "rt60Sec": 7.0,
+    "wet": 0.42
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bowl": {
+      "kind": "interval",
+      "asset": "synth:bowl:123.5",
+      "everySec": 127,
+      "gain": 0.18,
+      "activeWhen": {
+        "fromRatio": 0.05,
+        "toRatio": 0.5
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0"
+}

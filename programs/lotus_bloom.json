@@ -1,0 +1,135 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "lotus_bloom",
+  "name": "Lotus Bloom",
+  "category": "meditate",
+  "color": "4A3040",
+  "description": "Warm F-major pads with a singing bowl that swells and opens like a flower, again and again.",
+  "tags": [
+    "bowls",
+    "warm",
+    "open",
+    "meditate"
+  ],
+  "key": {
+    "tonic": 5,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        41,
+        53,
+        57,
+        60,
+        67
+      ],
+      "top": [
+        65,
+        67
+      ]
+    },
+    {
+      "notes": [
+        34,
+        46,
+        62,
+        65,
+        69,
+        72
+      ],
+      "top": [
+        65,
+        69
+      ]
+    },
+    {
+      "notes": [
+        41,
+        53,
+        57,
+        60,
+        62,
+        67
+      ],
+      "top": [
+        64,
+        65
+      ]
+    },
+    {
+      "notes": [
+        36,
+        48,
+        62,
+        67,
+        69,
+        74
+      ],
+      "top": [
+        62,
+        67
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      72,
+      81,
+      84
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 8500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 6.0,
+    "wet": 0.4
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bowl": {
+      "kind": "interval",
+      "asset": "synth:bowl:130.8",
+      "everySec": 83,
+      "gain": 0.28,
+      "activeWhen": {
+        "fromRatio": 0.05,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          48,
+          2.0,
+          30.0,
+          0.8
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          48,
+          2.0,
+          30.0,
+          0.8
+        ]
+      ]
+    }
+  }
+}

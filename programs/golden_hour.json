@@ -1,0 +1,139 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "golden_hour",
+  "name": "Golden Hour",
+  "category": "calm",
+  "color": "553A20",
+  "description": "The long warm light of late afternoon: wide E-flat chords, a lazy electric piano, one low bowl.",
+  "tags": [
+    "sunset",
+    "warm",
+    "piano",
+    "glow"
+  ],
+  "key": {
+    "tonic": 3,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        39,
+        51,
+        55,
+        58,
+        62,
+        65
+      ],
+      "top": [
+        67,
+        70
+      ]
+    },
+    {
+      "notes": [
+        44,
+        51,
+        60,
+        63,
+        67,
+        70
+      ],
+      "top": [
+        67,
+        68
+      ]
+    },
+    {
+      "notes": [
+        39,
+        51,
+        55,
+        58,
+        65
+      ],
+      "top": [
+        65,
+        67
+      ]
+    },
+    {
+      "notes": [
+        34,
+        46,
+        60,
+        65,
+        67,
+        72
+      ],
+      "top": [
+        65,
+        67
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Origin",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_3rdparty/Cybersoda/Pads/Sparkle Mountain",
+    "tones": [
+      79,
+      82,
+      91
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 10000,
+    "airHighPassHz": 1800
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 5.0,
+    "wet": 0.36
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bowl": {
+      "kind": "interval",
+      "asset": "synth:bowl:196.0",
+      "everySec": 79,
+      "gain": 0.26,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Keys/Soft Suitcase",
+    "bpm": 66,
+    "division": 2,
+    "bars": 8,
+    "tones": [
+      63,
+      67,
+      70,
+      72,
+      74,
+      75
+    ],
+    "gate": 0.85,
+    "rest": 0.15,
+    "filter": [
+      700.0,
+      3400.0,
+      0.2
+    ],
+    "echo": [
+      1.0,
+      0.3,
+      0.24
+    ],
+    "gain": 0.55
+  },
+  "packVersion": "1.0.0"
+}

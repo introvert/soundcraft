@@ -1,0 +1,149 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "sunlit_garden",
+  "name": "Sunlit Garden",
+  "category": "nature",
+  "color": "3C4E24",
+  "description": "Bright C-major chords, plucked notes skipping like birdsong and little bells among the leaves.",
+  "tags": [
+    "garden",
+    "bright",
+    "playful",
+    "plucks"
+  ],
+  "key": {
+    "tonic": 0,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        36,
+        48,
+        64,
+        67,
+        74
+      ],
+      "top": [
+        64,
+        67
+      ]
+    },
+    {
+      "notes": [
+        41,
+        53,
+        57,
+        60,
+        64,
+        67
+      ],
+      "top": [
+        67,
+        69
+      ]
+    },
+    {
+      "notes": [
+        36,
+        48,
+        64,
+        67,
+        71
+      ],
+      "top": [
+        67,
+        64
+      ]
+    },
+    {
+      "notes": [
+        43,
+        50,
+        59,
+        62,
+        64,
+        69
+      ],
+      "top": [
+        66,
+        67
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Pad 3",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      76,
+      79,
+      88,
+      91
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 11000,
+    "airHighPassHz": 2200
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 4.5,
+    "wet": 0.34
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bell_a": {
+      "kind": "interval",
+      "asset": "synth:bell:1318.5",
+      "everySec": 43,
+      "gain": 0.11,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "bell_b": {
+      "kind": "interval",
+      "asset": "synth:bell:1568.0",
+      "everySec": 67,
+      "gain": 0.1,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Plucks/Diamonds",
+    "bpm": 72,
+    "division": 4,
+    "bars": 8,
+    "tones": [
+      72,
+      74,
+      76,
+      79,
+      81,
+      84
+    ],
+    "gate": 0.45,
+    "rest": 0.25,
+    "filter": [
+      1500.0,
+      7000.0,
+      0.15
+    ],
+    "echo": [
+      0.75,
+      0.3,
+      0.25
+    ],
+    "gain": 0.55
+  },
+  "packVersion": "1.0.0"
+}

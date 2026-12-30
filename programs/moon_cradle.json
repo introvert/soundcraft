@@ -1,0 +1,119 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "moon_cradle",
+  "name": "Moon Cradle",
+  "category": "sleep",
+  "color": "222644",
+  "description": "Low A-flat pads rocking slowly between two chords' worth of warmth, a bowl humming under them.",
+  "tags": [
+    "sleep",
+    "lullaby",
+    "warm",
+    "low"
+  ],
+  "key": {
+    "tonic": 8,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        44,
+        51,
+        60,
+        63,
+        67
+      ],
+      "top": [
+        63,
+        67
+      ]
+    },
+    {
+      "notes": [
+        37,
+        49,
+        65,
+        68
+      ],
+      "top": [
+        63,
+        65
+      ]
+    },
+    {
+      "notes": [
+        44,
+        51,
+        60,
+        63,
+        70
+      ],
+      "top": [
+        63,
+        60
+      ]
+    },
+    {
+      "notes": [
+        39,
+        51,
+        65,
+        70
+      ],
+      "top": [
+        63,
+        65
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
+    "halo": "patches_3rdparty/Cybersoda/Pads/Origin"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      75,
+      80,
+      87
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 5500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 7.0,
+    "wet": 0.42
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          44,
+          5.0,
+          30.0,
+          0.6
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          44,
+          5.0,
+          30.0,
+          0.6
+        ]
+      ]
+    }
+  }
+}

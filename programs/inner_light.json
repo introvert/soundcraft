@@ -1,0 +1,135 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "inner_light",
+  "name": "Inner Light",
+  "category": "meditate",
+  "color": "3C3450",
+  "description": "Wordless voices in C major, three bowls tuned to the chord, and long quiet between them.",
+  "tags": [
+    "voices",
+    "bowls",
+    "stillness",
+    "meditate"
+  ],
+  "key": {
+    "tonic": 0,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        36,
+        48,
+        64,
+        67,
+        71,
+        74
+      ],
+      "top": [
+        67,
+        64
+      ]
+    },
+    {
+      "notes": [
+        41,
+        53,
+        57,
+        60,
+        67
+      ],
+      "top": [
+        67,
+        69
+      ]
+    },
+    {
+      "notes": [
+        36,
+        48,
+        64,
+        67,
+        69,
+        74
+      ],
+      "top": [
+        64,
+        67
+      ]
+    },
+    {
+      "notes": [
+        43,
+        50,
+        57,
+        62,
+        69
+      ],
+      "top": [
+        62,
+        67
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Choir Pad Thing",
+    "halo": "patches_factory/Pads/Ooh"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      72,
+      74,
+      79,
+      81,
+      84,
+      86
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 8500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 7.0,
+    "wet": 0.42
+  },
+  "droneGain": 0.5,
+  "texture": null,
+  "events": {
+    "bowl_low": {
+      "kind": "interval",
+      "asset": "synth:bowl:65.4",
+      "everySec": 71,
+      "gain": 0.36,
+      "activeWhen": {
+        "fromRatio": 0.03,
+        "toRatio": 0.92
+      }
+    },
+    "bowl_mid": {
+      "kind": "interval",
+      "asset": "synth:bowl:130.8",
+      "everySec": 103,
+      "gain": 0.28,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "bowl_high": {
+      "kind": "interval",
+      "asset": "synth:bowl:261.6",
+      "everySec": 139,
+      "gain": 0.2,
+      "activeWhen": {
+        "fromRatio": 0.12,
+        "toRatio": 0.9
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0"
+}

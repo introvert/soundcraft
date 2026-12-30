@@ -1,0 +1,151 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "silk_sky",
+  "name": "Silk Sky",
+  "category": "explore",
+  "color": "26385A",
+  "description": "Lydian shimmer in D: sparkling plucks wheeling high and bells ringing out across an open sky.",
+  "tags": [
+    "lydian",
+    "shimmer",
+    "sky",
+    "wonder"
+  ],
+  "key": {
+    "tonic": 2,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        38,
+        50,
+        54,
+        57,
+        61,
+        68
+      ],
+      "top": [
+        68,
+        69
+      ]
+    },
+    {
+      "notes": [
+        40,
+        52,
+        56,
+        59,
+        66
+      ],
+      "top": [
+        66,
+        68
+      ]
+    },
+    {
+      "notes": [
+        38,
+        50,
+        54,
+        57,
+        61,
+        64
+      ],
+      "top": [
+        66,
+        69
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        61,
+        64,
+        71
+      ],
+      "top": [
+        64,
+        66
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Space Station",
+    "halo": "patches_3rdparty/Jacky Ligon/Pads/Open Spaces"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Ghost Pad",
+    "tones": [
+      73,
+      76,
+      78,
+      85,
+      88,
+      90
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 12000,
+    "airHighPassHz": 2200
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 6.0,
+    "wet": 0.38
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bell_a": {
+      "kind": "interval",
+      "asset": "synth:bell:1108.7",
+      "everySec": 41,
+      "gain": 0.11,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    },
+    "bell_b": {
+      "kind": "interval",
+      "asset": "synth:bell:1318.5",
+      "everySec": 83,
+      "gain": 0.1,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Plucks/Diamonds",
+    "bpm": 64,
+    "division": 4,
+    "bars": 8,
+    "tones": [
+      69,
+      71,
+      73,
+      74,
+      76,
+      80
+    ],
+    "gate": 0.5,
+    "rest": 0.2,
+    "filter": [
+      1500.0,
+      8000.0,
+      0.15
+    ],
+    "echo": [
+      1.5,
+      0.3,
+      0.28
+    ],
+    "gain": 0.58
+  },
+  "packVersion": "1.0.0"
+}

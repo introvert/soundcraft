@@ -1,0 +1,129 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "clear_stream",
+  "name": "Clear Stream",
+  "category": "focus",
+  "color": "1C3A4C",
+  "description": "An unhurried electric piano flowing over C-major chords: steady, warm and easy to work beside.",
+  "tags": [
+    "piano",
+    "steady",
+    "focus",
+    "warm"
+  ],
+  "key": {
+    "tonic": 0,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        36,
+        48,
+        64,
+        67,
+        74
+      ],
+      "top": [
+        67,
+        69
+      ]
+    },
+    {
+      "notes": [
+        45,
+        52,
+        60,
+        64,
+        67,
+        71
+      ],
+      "top": [
+        67,
+        64
+      ]
+    },
+    {
+      "notes": [
+        41,
+        53,
+        57,
+        60,
+        64,
+        67
+      ],
+      "top": [
+        69,
+        67
+      ]
+    },
+    {
+      "notes": [
+        43,
+        50,
+        57,
+        62,
+        64,
+        69
+      ],
+      "top": [
+        67,
+        69
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      64,
+      67,
+      76,
+      79
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 9000,
+    "airHighPassHz": 1200
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 3.8,
+    "wet": 0.3
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {},
+  "arp": {
+    "patch": "patches_factory/Keys/Soft Suitcase",
+    "bpm": 70,
+    "division": 4,
+    "bars": 8,
+    "tones": [
+      64,
+      67,
+      69,
+      72,
+      74,
+      76
+    ],
+    "gate": 0.7,
+    "rest": 0.15,
+    "filter": [
+      700.0,
+      3400.0,
+      0.2
+    ],
+    "echo": [
+      1.0,
+      0.3,
+      0.24
+    ],
+    "gain": 0.65
+  },
+  "packVersion": "1.0.0"
+}

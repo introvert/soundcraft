@@ -1,0 +1,139 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "lantern_glow",
+  "name": "Lantern Glow",
+  "category": "calm",
+  "color": "40301C",
+  "description": "A slow electric piano over warm B-flat chords, a small bell catching the light, like a lamp left on.",
+  "tags": [
+    "piano",
+    "warm",
+    "evening",
+    "cosy"
+  ],
+  "key": {
+    "tonic": 10,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        34,
+        46,
+        62,
+        65,
+        69,
+        72
+      ],
+      "top": [
+        65,
+        69
+      ]
+    },
+    {
+      "notes": [
+        39,
+        51,
+        55,
+        58,
+        62,
+        65
+      ],
+      "top": [
+        67,
+        65
+      ]
+    },
+    {
+      "notes": [
+        34,
+        46,
+        62,
+        65,
+        72
+      ],
+      "top": [
+        62,
+        65
+      ]
+    },
+    {
+      "notes": [
+        41,
+        53,
+        67,
+        72,
+        74
+      ],
+      "top": [
+        65,
+        67
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_3rdparty/Cybersoda/Pads/Utopia ",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Distant",
+    "tones": [
+      74,
+      77,
+      86,
+      89
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 8500,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 3,
+  "reverb": {
+    "rt60Sec": 4.0,
+    "wet": 0.32
+  },
+  "droneGain": 0.4,
+  "texture": null,
+  "events": {
+    "bell": {
+      "kind": "interval",
+      "asset": "synth:bell:1174.7",
+      "everySec": 59,
+      "gain": 0.12,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": {
+    "patch": "patches_factory/Keys/Soft Suitcase",
+    "bpm": 60,
+    "division": 2,
+    "bars": 8,
+    "tones": [
+      62,
+      65,
+      67,
+      70,
+      72,
+      74
+    ],
+    "gate": 0.85,
+    "rest": 0.12,
+    "filter": [
+      700.0,
+      3400.0,
+      0.2
+    ],
+    "echo": [
+      1.0,
+      0.3,
+      0.24
+    ],
+    "gain": 0.55
+  },
+  "packVersion": "1.0.0"
+}

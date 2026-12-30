@@ -1,0 +1,147 @@
+{
+  "format": "soundcraft.soundscape",
+  "version": 1,
+  "slug": "easy_breath",
+  "name": "Easy Breath",
+  "category": "meditate",
+  "color": "2C4440",
+  "description": "G major over a steady pedal, low bowls marking slow breaths in and out.",
+  "tags": [
+    "breath",
+    "bowls",
+    "calm",
+    "open"
+  ],
+  "key": {
+    "tonic": 7,
+    "mode": "major"
+  },
+  "chords": [
+    {
+      "notes": [
+        43,
+        50,
+        59,
+        62,
+        64,
+        69
+      ],
+      "top": [
+        66,
+        67
+      ]
+    },
+    {
+      "notes": [
+        43,
+        48,
+        60,
+        64,
+        67,
+        71,
+        74
+      ],
+      "top": [
+        67,
+        69
+      ]
+    },
+    {
+      "notes": [
+        43,
+        50,
+        59,
+        62,
+        66,
+        69
+      ],
+      "top": [
+        69,
+        66
+      ]
+    },
+    {
+      "notes": [
+        43,
+        50,
+        62,
+        64,
+        69
+      ],
+      "top": [
+        66,
+        69
+      ]
+    }
+  ],
+  "instruments": {
+    "body": "patches_factory/Pads/Super",
+    "halo": "patches_factory/Pads/Ghost Pad"
+  },
+  "air": {
+    "surge": "patches_factory/Pads/Ghost Pad",
+    "tones": [
+      74,
+      79,
+      86,
+      91
+    ]
+  },
+  "bands": {
+    "padLowPassHz": 8000,
+    "airHighPassHz": 1600
+  },
+  "breathDb": 6,
+  "reverb": {
+    "rt60Sec": 5.5,
+    "wet": 0.38
+  },
+  "droneGain": 0.5,
+  "texture": null,
+  "events": {
+    "bowl_low": {
+      "kind": "interval",
+      "asset": "synth:bowl:98.0",
+      "everySec": 61,
+      "gain": 0.34,
+      "activeWhen": {
+        "fromRatio": 0.03,
+        "toRatio": 0.92
+      }
+    },
+    "bowl_mid": {
+      "kind": "interval",
+      "asset": "synth:bowl:146.8",
+      "everySec": 89,
+      "gain": 0.26,
+      "activeWhen": {
+        "fromRatio": 0.08,
+        "toRatio": 0.92
+      }
+    }
+  },
+  "arp": null,
+  "packVersion": "1.0.0",
+  "extras": {
+    "pad1": {
+      "sing": [
+        [
+          55,
+          2.0,
+          22.0,
+          0.7
+        ]
+      ]
+    },
+    "pad3": {
+      "sing": [
+        [
+          55,
+          2.0,
+          22.0,
+          0.7
+        ]
+      ]
+    }
+  }
+}
