@@ -91,8 +91,8 @@
   },
   "breathDb": 5,
   "reverb": {
-    "rt60Sec": 8.5,
-    "wet": 0.5
+    "rt60Sec": 14.0,
+    "wet": 0.62
   },
   "droneGain": 0.2,
   "texture": null,
@@ -109,5 +109,9 @@
     }
   },
   "arp": null,
-  "packVersion": "1.0.0"
+  "packVersion": "1.0.0",
+  "lowWaves": {
+    "depthDb": 11,
+    "periodSec": 120
+  }
 }

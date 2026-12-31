@@ -105,5 +105,9 @@
     }
   },
   "arp": null,
-  "packVersion": "1.0.0"
+  "packVersion": "1.0.0",
+  "lowWaves": {
+    "depthDb": 9,
+    "periodSec": 150
+  }
 }

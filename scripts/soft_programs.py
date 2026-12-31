@@ -387,6 +387,24 @@ def lush(p):
     p["bands"]["airHighPassHz"] = min(p["bands"]["airHighPassHz"], 1400)
 
 
+# WAVES: the low end never holds still (bass and drone that never let go felt like
+# constant pressure, e.g. Cotton Dreams). Depth dB, drone wave period s; sleep the
+# longest, softest waves. VAST: a few get an enormous hall, near-endless tails.
+WAVES = {"sleep": (11, 120), "meditate": (9, 90), "calm": (7, 70), "nature": (6, 60), "focus": (4, 60)}
+LONG_WAVES = {"cotton_dreams", "moon_cradle", "still_mind", "lotus_bloom", "sea_glass"}   # 150 s
+VAST = {"cotton_dreams": (13.0, 0.6), "starlit_slumber": (14.0, 0.62), "inner_light": (12.0, 0.58),
+        "sea_glass": (12.0, 0.56), "petal_float": (12.0, 0.58)}
+
+
+def waves(p):
+    if p["category"] in WAVES:
+        d, per = WAVES[p["category"]]
+        p["lowWaves"] = {"depthDb": d, "periodSec": 150 if p["slug"] in LONG_WAVES else per}
+        p["droneGain"] = min(p["droneGain"], 0.3)
+    if p["slug"] in VAST:
+        p["reverb"] = {"rt60Sec": VAST[p["slug"]][0], "wet": VAST[p["slug"]][1]}
+
+
 def lighten(p):
     for c in p["chords"]:
         c["notes"] = sorted({n + 12 if n < 45 else n for n in c["notes"]})
@@ -403,6 +421,7 @@ for p in P:
     if p["slug"] in LIGHTER:
         lighten(p)
     lush(p)
+    waves(p)
     v = VARY.get(p["slug"])
     if v:
         v = dict(v)

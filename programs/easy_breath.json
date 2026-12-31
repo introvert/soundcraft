@@ -147,5 +147,9 @@
         ]
       ]
     }
+  },
+  "lowWaves": {
+    "depthDb": 9,
+    "periodSec": 90
   }
 }
