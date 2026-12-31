@@ -100,7 +100,7 @@
     "rt60Sec": 6.5,
     "wet": 0.44
   },
-  "droneGain": 0.4,
+  "droneGain": 0.3,
   "texture": null,
   "events": {
     "bell_a": {
@@ -151,5 +151,9 @@
     ],
     "gain": 0.52
   },
-  "packVersion": "1.0.0"
+  "packVersion": "1.0.0",
+  "lowWaves": {
+    "depthDb": 6,
+    "periodSec": 60
+  }
 }

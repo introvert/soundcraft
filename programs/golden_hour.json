@@ -210,5 +210,9 @@
       ]
     ]
   },
-  "packVersion": "1.0.0"
+  "packVersion": "1.0.0",
+  "lowWaves": {
+    "depthDb": 7,
+    "periodSec": 70
+  }
 }

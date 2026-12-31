@@ -95,7 +95,7 @@
     "rt60Sec": 8.5,
     "wet": 0.5
   },
-  "droneGain": 0.4,
+  "droneGain": 0.3,
   "texture": null,
   "events": {},
   "arp": null,
@@ -121,5 +121,9 @@
         ]
       ]
     }
+  },
+  "lowWaves": {
+    "depthDb": 11,
+    "periodSec": 120
   }
 }

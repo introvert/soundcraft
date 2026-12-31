@@ -94,10 +94,10 @@
   },
   "breathDb": 5,
   "reverb": {
-    "rt60Sec": 8.5,
-    "wet": 0.5
+    "rt60Sec": 13.0,
+    "wet": 0.6
   },
-  "droneGain": 0.4,
+  "droneGain": 0.3,
   "texture": null,
   "events": {},
   "arp": null,
@@ -123,5 +123,9 @@
         ]
       ]
     }
+  },
+  "lowWaves": {
+    "depthDb": 11,
+    "periodSec": 150
   }
 }
