@@ -19,11 +19,11 @@
   "chords": [
     {
       "notes": [
-        35,
         47,
         63,
         66,
-        73
+        73,
+        78
       ],
       "top": [
         66,
@@ -32,11 +32,11 @@
     },
     {
       "notes": [
-        40,
         52,
         56,
         59,
-        63
+        63,
+        71
       ],
       "top": [
         66,
@@ -45,12 +45,12 @@
     },
     {
       "notes": [
-        35,
         47,
         63,
         66,
         68,
-        73
+        73,
+        80
       ],
       "top": [
         63,
@@ -59,10 +59,10 @@
     },
     {
       "notes": [
-        42,
         54,
         68,
-        73
+        73,
+        80
       ],
       "top": [
         66,
@@ -91,15 +91,15 @@
   },
   "breathDb": 5,
   "reverb": {
-    "rt60Sec": 7.0,
-    "wet": 0.42
+    "rt60Sec": 8.5,
+    "wet": 0.5
   },
-  "droneGain": 0.4,
+  "droneGain": 0.2,
   "texture": null,
   "events": {
     "bowl": {
       "kind": "interval",
-      "asset": "synth:bowl:123.5",
+      "asset": "synth:bowl:247.0",
       "everySec": 127,
       "gain": 0.18,
       "activeWhen": {

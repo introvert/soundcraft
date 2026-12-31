@@ -19,7 +19,6 @@
   "chords": [
     {
       "notes": [
-        38,
         50,
         54,
         57,
@@ -32,9 +31,7 @@
     },
     {
       "notes": [
-        43,
         50,
-        59,
         62,
         66,
         69
@@ -46,7 +43,6 @@
     },
     {
       "notes": [
-        38,
         50,
         54,
         57,
@@ -60,7 +56,6 @@
     {
       "notes": [
         45,
-        52,
         59,
         64,
         71
@@ -88,19 +83,19 @@
   },
   "bands": {
     "padLowPassHz": 7500,
-    "airHighPassHz": 1600
+    "airHighPassHz": 1400
   },
   "breathDb": 5,
   "reverb": {
-    "rt60Sec": 6.0,
-    "wet": 0.4
+    "rt60Sec": 8.0,
+    "wet": 0.5
   },
-  "droneGain": 0.55,
+  "droneGain": 0.275,
   "texture": null,
   "events": {
     "bowl": {
       "kind": "interval",
-      "asset": "synth:bowl:73.4",
+      "asset": "synth:bowl:146.8",
       "everySec": 67,
       "gain": 0.34,
       "activeWhen": {
