@@ -23,7 +23,8 @@
         46,
         62,
         65,
-        72
+        72,
+        77
       ],
       "top": [
         65,
@@ -37,7 +38,8 @@
         55,
         58,
         62,
-        65
+        65,
+        74
       ],
       "top": [
         65,
@@ -51,7 +53,8 @@
         62,
         65,
         67,
-        72
+        72,
+        79
       ],
       "top": [
         62,
@@ -63,7 +66,8 @@
         41,
         53,
         67,
-        72
+        72,
+        79
       ],
       "top": [
         65,
@@ -88,12 +92,12 @@
   },
   "bands": {
     "padLowPassHz": 8500,
-    "airHighPassHz": 1600
+    "airHighPassHz": 1400
   },
-  "breathDb": 3,
+  "breathDb": 4,
   "reverb": {
-    "rt60Sec": 6.0,
-    "wet": 0.4
+    "rt60Sec": 8.0,
+    "wet": 0.5
   },
   "droneGain": 0.4,
   "texture": null,
@@ -109,7 +113,107 @@
       }
     }
   },
-  "arp": null,
+  "arp": {
+    "patch": "patches_factory/Plucks/Good Childhood",
+    "bpm": 50,
+    "division": 2,
+    "bars": 8,
+    "tones": [
+      67,
+      70,
+      72,
+      74,
+      77,
+      79
+    ],
+    "gate": 1.0,
+    "rest": 0.0,
+    "filter": [
+      700.0,
+      3400.0,
+      0.2
+    ],
+    "echo": [
+      1.5,
+      0.45,
+      0.35
+    ],
+    "gain": 0.36,
+    "steps": [
+      [
+        0,
+        null,
+        null,
+        3,
+        null,
+        null,
+        1,
+        null,
+        null,
+        4,
+        null,
+        null,
+        2,
+        null,
+        null,
+        null
+      ],
+      [
+        4,
+        null,
+        null,
+        2,
+        null,
+        null,
+        5,
+        null,
+        null,
+        1,
+        null,
+        null,
+        3,
+        null,
+        null,
+        null
+      ],
+      [
+        5,
+        null,
+        null,
+        3,
+        null,
+        null,
+        0,
+        null,
+        null,
+        2,
+        null,
+        null,
+        4,
+        null,
+        null,
+        null
+      ],
+      [
+        1,
+        null,
+        null,
+        4,
+        null,
+        null,
+        2,
+        null,
+        null,
+        5,
+        null,
+        null,
+        0,
+        null,
+        null,
+        null
+      ]
+    ]
+  },
   "packVersion": "1.0.0",
   "extras": {
     "pad1": {

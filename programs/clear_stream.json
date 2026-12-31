@@ -23,7 +23,8 @@
         48,
         64,
         67,
-        74
+        74,
+        79
       ],
       "top": [
         67,
@@ -37,7 +38,8 @@
         60,
         64,
         67,
-        71
+        71,
+        79
       ],
       "top": [
         67,
@@ -51,7 +53,8 @@
         57,
         60,
         64,
-        67
+        67,
+        76
       ],
       "top": [
         69,
@@ -65,7 +68,8 @@
         57,
         62,
         64,
-        69
+        69,
+        76
       ],
       "top": [
         67,
@@ -90,10 +94,10 @@
     "padLowPassHz": 9000,
     "airHighPassHz": 1200
   },
-  "breathDb": 3,
+  "breathDb": 4,
   "reverb": {
-    "rt60Sec": 3.8,
-    "wet": 0.3
+    "rt60Sec": 5.5,
+    "wet": 0.4
   },
   "droneGain": 0.4,
   "texture": null,
@@ -144,7 +148,81 @@
       0.3,
       0.24
     ],
-    "gain": 0.65
+    "gain": 0.65,
+    "steps": [
+      [
+        0,
+        null,
+        2,
+        null,
+        4,
+        null,
+        2,
+        null,
+        1,
+        null,
+        3,
+        null,
+        5,
+        null,
+        3,
+        null
+      ],
+      [
+        0,
+        2,
+        4,
+        null,
+        5,
+        null,
+        4,
+        null,
+        1,
+        3,
+        5,
+        null,
+        4,
+        null,
+        null,
+        null
+      ],
+      [
+        2,
+        null,
+        0,
+        null,
+        3,
+        null,
+        1,
+        null,
+        4,
+        null,
+        2,
+        null,
+        5,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        null,
+        null,
+        4,
+        null,
+        null,
+        2,
+        null,
+        1,
+        null,
+        null,
+        5,
+        null,
+        null,
+        3,
+        null
+      ]
+    ]
   },
   "packVersion": "1.0.0"
 }

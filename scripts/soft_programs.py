@@ -228,8 +228,8 @@ P = [
          P3 + "Jacky Ligon/Pads/Planetarium", lp=6500, breath=5, reverb=(7.0, 0.42),
          sing=[(pick("cotton_dreams", 48, 60), 5.0, 30.0, 0.65)]),
     prog("easy_breath", "Easy Breath", "meditate", "2C4440",
-         "G major over a steady pedal, low bowls marking slow breaths in and out.",
-         ["breath", "bowls", "calm", "open"], G, CH["easy_breath"], F + "Super", F + "Ghost Pad", F + "Ghost Pad",
+         "Light G-major air with soft bowls marking slow breaths in and out.",
+         ["breath", "bowls", "calm", "open"], G, CH["easy_breath"], F + "Pad 3", F + "Ghost Pad", F + "Ghost Pad",
          lp=8000, breath=6, reverb=(5.5, 0.38), drone=0.5, sing=[(pick("easy_breath", 55, 67), 2.0, 22.0, 0.7)],
          events={"bowl_low": E_("easy_breath", "bowl", 43, 55, 61, 0.34, 0, 0.03), "bowl_mid": E_("easy_breath", "bowl", 50, 62, 89, 0.26, 0, 0.08)}),
     prog("bright_horizon", "Bright Horizon", "focus", "1E3E58",
@@ -326,6 +326,97 @@ P += [
 
 textures = set(texture_synth.PRESETS)
 bad = 0
+
+# ── lighter and more varied (after listening: some felt heavy, e.g. Easy Breath) ──
+# LIGHTER: the chord bass lifted an octave where it sat under A2, drone halved,
+# bowls and sung tones under C3 raised an octave. Same harmony, less weight.
+LIGHTER = {"easy_breath", "still_mind", "inner_light", "lotus_bloom", "golden_hour", "lantern_glow",
+           "gentle_tide", "starlit_slumber", "warm_blanket"}
+EP1, FBELL, AEG, MBOX, BELL1 = K + "EP 1", PL + "Fantasy Bell", PL + "Ambient E-Guitar", PL + "Good Childhood", PL + "Bell 1"
+_ = None
+# Step patterns (16 steps, tone index or rest), one per arp variant, so each pad
+# change brings a new figure instead of the same up-down run.
+ROLL = [[0, _, 2, _, 4, _, 2, _, 1, _, 3, _, 5, _, 3, _], [0, 2, 4, _, 5, _, 4, _, 1, 3, 5, _, 4, _, _, _],
+        [2, _, 0, _, 3, _, 1, _, 4, _, 2, _, 5, _, _, _], [0, _, _, 4, _, _, 2, _, 1, _, _, 5, _, _, 3, _]]
+CALL = [[0, 2, _, _, _, _, _, _, 4, 5, _, _, _, _, _, _], [5, 4, _, _, _, _, _, _, 2, 0, _, _, _, _, _, _],
+        [1, 3, 5, _, _, _, _, _, _, _, 3, _, _, _, _, _], [4, _, 2, _, _, _, _, _, 0, _, 1, _, _, _, _, _]]
+SPARSE = [[0, _, _, 3, _, _, 1, _, _, 4, _, _, 2, _, _, _], [4, _, _, 2, _, _, 5, _, _, 1, _, _, 3, _, _, _],
+          [5, _, _, 3, _, _, 0, _, _, 2, _, _, 4, _, _, _], [1, _, _, 4, _, _, 2, _, _, 5, _, _, 0, _, _, _]]
+VARY = {   # slug -> arp (new instrument and/or pattern)
+    "golden_hour": dict(patch=AEG, bpm=64, steps=ROLL, rest=0.0, gate=0.9, gain=0.55),
+    "lantern_glow": dict(patch=EP1, bpm=58, steps=ROLL, rest=0.0, gate=0.8, gain=0.55),
+    "sea_glass": dict(patch=FBELL, bpm=56, steps=CALL, rest=0.0, gate=0.6, gain=0.5),
+    "honey_light": dict(patch=MBOX, bpm=60, steps=SPARSE, rest=0.0, gate=1.0, gain=0.42, echo=[1.5, 0.45, 0.35], tones=lambda c: fit(c, 67, 100)),
+    "meadow_breeze": dict(patch=BELL1, bpm=66, steps=CALL, rest=0.0, gate=0.6, gain=0.5),
+    "sunlit_garden": dict(steps=CALL),
+    "clear_stream": dict(steps=ROLL),
+    "lotus_bloom": dict(patch=FBELL, bpm=56, steps=SPARSE, octaves=False, rest=0.0, gate=1.0, gain=0.38, echo=[1.5, 0.45, 0.35], tones=lambda c: fit(c, 67, 100)),
+    "heart_space": dict(patch=MBOX, bpm=50, steps=SPARSE, rest=0.0, gate=1.0, gain=0.36, echo=[1.5, 0.45, 0.35], tones=lambda c: fit(c, 67, 100)),
+}
+
+
+# LUSH (all but explore): "lush, rich pads, reverb, softness, 3D, must feel like
+# heaven". A higher octave of an inner chord tone on every chord (octaves can't
+# beat), a longer and wetter hall, a slower breath, and the air layer a little
+# brighter. Category sets the hall: sleep and meditate largest.
+HALL = {"sleep": (8.5, 0.5), "meditate": (8.0, 0.5), "calm": (7.0, 0.46), "nature": (6.5, 0.44), "focus": (5.5, 0.4)}
+
+
+# THIN: not every soundscape should be full. These keep few voices at once (bass and
+# three upper tones, no added octave) in a large hall: open, spacious, minimal.
+# One or two per category, so each offers both full and sparse.
+THIN = {"still_mind", "petal_float", "moon_cradle", "velvet_night", "spring_rain", "steady_glow"}
+
+
+def lush(p):
+    if p["category"] not in HALL:
+        return
+    if p["slug"] in THIN:
+        for c in p["chords"]:
+            c["notes"] = [c["notes"][0]] + c["notes"][-3:]
+    for c in ([] if p["slug"] in THIN else p["chords"]):
+        n = c["notes"]
+        for x in (n[-2] + 12, n[-3] + 12):
+            if x <= 81 and x not in n:
+                n.append(x)
+                break
+        c["notes"] = sorted(n)
+    rt, wet = HALL[p["category"]]
+    p["reverb"] = {"rt60Sec": max(rt, p["reverb"]["rt60Sec"]), "wet": max(wet, p["reverb"]["wet"])}
+    p["breathDb"] = max(p["breathDb"], 4)
+    p["bands"]["airHighPassHz"] = min(p["bands"]["airHighPassHz"], 1400)
+
+
+def lighten(p):
+    for c in p["chords"]:
+        c["notes"] = sorted({n + 12 if n < 45 else n for n in c["notes"]})
+    p["droneGain"] = round(p["droneGain"] * 0.5, 3)
+    for e in p["events"].values():
+        k, kind, f = e["asset"].split(":")
+        if kind == "bowl" and float(f) < 130.8:
+            e["asset"] = f"synth:bowl:{round(float(f) * 2, 1)}"
+    for x in p.get("extras", {}).values():
+        x["sing"] = [[m + 12 if m < 48 else m, *r] for m, *r in x["sing"]]
+
+
+for p in P:
+    if p["slug"] in LIGHTER:
+        lighten(p)
+    lush(p)
+    v = VARY.get(p["slug"])
+    if v:
+        v = dict(v)
+        tones = v.pop("tones", None)
+        base = p["arp"] or soft_arp(v["patch"], v["bpm"], [], div=2)
+        base.update(v)
+        if tones:
+            base["tones"] = tones(p["chords"])
+        n = len(base["tones"])
+        if "steps" in v and v["steps"] != "random":
+            base["steps"] = [[x if x is None else x % n for x in pat] for pat in base["steps"]]
+        p["arp"] = base
+
+
 for p in P:
     for k in ("body", "halo"):
         if not _s.patch_path(p["instruments"][k]).exists():

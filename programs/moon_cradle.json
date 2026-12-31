@@ -20,7 +20,6 @@
     {
       "notes": [
         44,
-        51,
         60,
         63,
         67
@@ -45,7 +44,6 @@
     {
       "notes": [
         44,
-        51,
         60,
         63,
         70
@@ -82,12 +80,12 @@
   },
   "bands": {
     "padLowPassHz": 5500,
-    "airHighPassHz": 1600
+    "airHighPassHz": 1400
   },
   "breathDb": 6,
   "reverb": {
-    "rt60Sec": 7.0,
-    "wet": 0.42
+    "rt60Sec": 8.5,
+    "wet": 0.5
   },
   "droneGain": 0.4,
   "texture": null,

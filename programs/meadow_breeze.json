@@ -24,7 +24,8 @@
         61,
         64,
         66,
-        71
+        71,
+        78
       ],
       "top": [
         68,
@@ -38,7 +39,8 @@
         54,
         57,
         61,
-        64
+        64,
+        73
       ],
       "top": [
         66,
@@ -51,7 +53,8 @@
         52,
         61,
         64,
-        71
+        71,
+        76
       ],
       "top": [
         64,
@@ -64,7 +67,8 @@
         52,
         66,
         71,
-        73
+        73,
+        78
       ],
       "top": [
         66,
@@ -87,12 +91,12 @@
   },
   "bands": {
     "padLowPassHz": 11000,
-    "airHighPassHz": 2200
+    "airHighPassHz": 1400
   },
-  "breathDb": 3,
+  "breathDb": 4,
   "reverb": {
-    "rt60Sec": 4.5,
-    "wet": 0.34
+    "rt60Sec": 6.5,
+    "wet": 0.44
   },
   "droneGain": 0.4,
   "texture": null,
@@ -109,7 +113,7 @@
     }
   },
   "arp": {
-    "patch": "patches_factory/Plucks/Diamonds",
+    "patch": "patches_factory/Plucks/Bell 1",
     "bpm": 66,
     "division": 4,
     "bars": 8,
@@ -121,8 +125,8 @@
       78,
       81
     ],
-    "gate": 0.5,
-    "rest": 0.25,
+    "gate": 0.6,
+    "rest": 0.0,
     "filter": [
       1200.0,
       6000.0,
@@ -133,7 +137,81 @@
       0.35,
       0.3
     ],
-    "gain": 0.55
+    "gain": 0.5,
+    "steps": [
+      [
+        0,
+        2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        4,
+        5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        5,
+        4,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        2,
+        0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        1,
+        3,
+        5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        3,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        4,
+        null,
+        2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        0,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    ]
   },
   "packVersion": "1.0.0"
 }

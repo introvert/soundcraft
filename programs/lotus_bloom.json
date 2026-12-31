@@ -19,11 +19,11 @@
   "chords": [
     {
       "notes": [
-        41,
         53,
         57,
         60,
-        67
+        67,
+        72
       ],
       "top": [
         65,
@@ -32,12 +32,12 @@
     },
     {
       "notes": [
-        34,
         46,
         62,
         65,
         69,
-        72
+        72,
+        81
       ],
       "top": [
         65,
@@ -46,12 +46,12 @@
     },
     {
       "notes": [
-        41,
         53,
         57,
         60,
         62,
-        67
+        67,
+        74
       ],
       "top": [
         64,
@@ -60,12 +60,12 @@
     },
     {
       "notes": [
-        36,
         48,
         62,
         67,
         69,
-        74
+        74,
+        81
       ],
       "top": [
         62,
@@ -87,14 +87,14 @@
   },
   "bands": {
     "padLowPassHz": 8500,
-    "airHighPassHz": 1600
+    "airHighPassHz": 1400
   },
-  "breathDb": 3,
+  "breathDb": 4,
   "reverb": {
-    "rt60Sec": 6.0,
-    "wet": 0.4
+    "rt60Sec": 8.0,
+    "wet": 0.5
   },
-  "droneGain": 0.4,
+  "droneGain": 0.2,
   "texture": null,
   "events": {
     "bowl": {
@@ -108,7 +108,108 @@
       }
     }
   },
-  "arp": null,
+  "arp": {
+    "patch": "patches_factory/Plucks/Fantasy Bell",
+    "bpm": 56,
+    "division": 2,
+    "bars": 8,
+    "tones": [
+      69,
+      72,
+      81,
+      84,
+      93,
+      96
+    ],
+    "gate": 1.0,
+    "rest": 0.0,
+    "filter": [
+      700.0,
+      3400.0,
+      0.2
+    ],
+    "echo": [
+      1.5,
+      0.45,
+      0.35
+    ],
+    "gain": 0.38,
+    "steps": [
+      [
+        0,
+        null,
+        null,
+        3,
+        null,
+        null,
+        1,
+        null,
+        null,
+        4,
+        null,
+        null,
+        2,
+        null,
+        null,
+        null
+      ],
+      [
+        4,
+        null,
+        null,
+        2,
+        null,
+        null,
+        5,
+        null,
+        null,
+        1,
+        null,
+        null,
+        3,
+        null,
+        null,
+        null
+      ],
+      [
+        5,
+        null,
+        null,
+        3,
+        null,
+        null,
+        0,
+        null,
+        null,
+        2,
+        null,
+        null,
+        4,
+        null,
+        null,
+        null
+      ],
+      [
+        1,
+        null,
+        null,
+        4,
+        null,
+        null,
+        2,
+        null,
+        null,
+        5,
+        null,
+        null,
+        0,
+        null,
+        null,
+        null
+      ]
+    ],
+    "octaves": false
+  },
   "packVersion": "1.0.0",
   "extras": {
     "pad1": {
